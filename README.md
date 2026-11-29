@@ -60,7 +60,7 @@ The settings screen opens on first start:
 
 - switch between photos and dashboard
 - settings, including the Tablet user's token, the weather entity and the time until the photos come back
-- "Kiosk beenden": the app goes behind the others and a bar with Back, Home, Recent apps and PhotoFrame appears on screen. PhotoFrame returns to the app, which locks again. Without the accessibility step under [Home Assistant](#home-assistant) there's no bar, and on a tablet with hidden keys no way back: don't use it before that step.
+- "Kiosk beenden": the app goes behind the others. Use Android's navigation bar (on LineageOS: Settings → System → Buttons, on-screen navigation bar) to get around, and open PhotoFrame from the launcher to return; it locks again.
 - "Device Owner entfernen" (needed before uninstalling)
 
 ### 3. Home Assistant user for the tablet
