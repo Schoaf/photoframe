@@ -3,3 +3,5 @@ This module is sendspin-kmp from https://github.com/music-assistant/mobile-app
 
 Changes for HA Display:
 - Android target only; iOS sources and the publishing setup removed.
+- The player accepts the server's volume and mute commands through the
+  optional PlayerVolume port and reports volume and mute in client/state.

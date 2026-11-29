@@ -56,6 +56,8 @@ public class SendspinDeps(
     public val clock: MonotonicClock = SystemMonotonicClock,
     /** Encoders for the source role. Without a factory, or without a FLAC encoder, the source sends PCM. */
     public val encoders: EncoderFactory? = null,
+    /** The output's volume for the server to set; without it the player takes no commands. */
+    public val volume: PlayerVolume? = null,
 )
 
 /**

@@ -1,5 +1,6 @@
 package io.music_assistant.sendspin.player
 
+import io.music_assistant.sendspin.wire.PlayerCommandObject
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.music_assistant.sendspin.api.AudioCodec
@@ -318,9 +319,21 @@ internal class SendspinPlayerImpl(
                 is ServerMessage.StreamEnd -> pipeline.apply(StreamLifecycle.onEnd(pipeline.phase))
                 is ServerMessage.StreamClear ->
                     pipeline.apply(StreamLifecycle.onClear(pipeline.phase, message.fromTimestampMicros))
-                is ServerMessage.Command -> message.source?.let { command -> source.value?.onCommand(command) }
-                    ?: logger.d { "Ignoring a command for the player role" }
+                is ServerMessage.Command -> {
+                    message.source?.let { command -> source.value?.onCommand(command) }
+                    message.player?.let(::onPlayerCommand)
+                }
                 else -> logger.d { "Ignoring ${message::class.simpleName}" }
+            }
+        }
+
+        /** Only what the volume port offers; the next state report follows from its flow. */
+        private fun onPlayerCommand(command: PlayerCommandObject) {
+            val volume = deps.volume ?: return logger.d { "Ignoring a player command: no volume port" }
+            when (command.command) {
+                "volume" -> command.volume?.let { volume.setVolume(it.coerceIn(0, 100)) }
+                "mute" -> command.mute?.let(volume::setMuted)
+                else -> logger.d { "Ignoring player command ${command.command}" }
             }
         }
 
@@ -368,7 +381,8 @@ internal class SendspinPlayerImpl(
             while (!clockSync.isConverged) delay(CLOCK_POLL_MILLIS)
             val delays = config.filterNotNull().map { it.userDelayMs }
             val signals = source.flatMapLatest { it?.signal ?: flowOf(null) }
-            combine(delays, signals, ::Pair).distinctUntilChanged().collect { (delayMs, signal) ->
+            val volumes = deps.volume?.state ?: flowOf(null)
+            combine(delays, signals, volumes, ::Triple).distinctUntilChanged().collect { (delayMs, signal, volume) ->
                 session.send(
                     WireCodec.encode(
                         ClientStateMessage(
@@ -377,6 +391,7 @@ internal class SendspinPlayerImpl(
                                     outputDelayMs = delayMs.coerceIn(0, MAX_OUTPUT_DELAY_MS),
                                     requiredLeadTimeMs = REQUIRED_LEAD_TIME_MS,
                                     minBufferMs = MIN_BUFFER_MS,
+                                    volume = volume,
                                 ),
                                 source = signal?.let(::sourceStateOf),
                                 available = true,

@@ -1,5 +1,6 @@
 package io.music_assistant.sendspin.wire
 
+import io.music_assistant.sendspin.api.VolumeState
 import io.music_assistant.sendspin.api.AudioCodec
 import io.music_assistant.sendspin.api.AudioFormatSpec
 import io.music_assistant.sendspin.api.WireVersion
@@ -312,16 +313,28 @@ internal data class PlayerStateObject(
     @SerialName("required_lead_time_ms") val requiredLeadTimeMs: Int? = null,
     @SerialName("min_buffer_ms") val minBufferMs: Int? = null,
     @SerialName("supported_commands") val supportedCommands: List<PlayerCommand>? = null,
+    val volume: Int? = null,
+    val muted: Boolean? = null,
 ) {
     companion object {
         fun legacy(state: PlayerStateValue) = PlayerStateObject(state = state)
 
-        /** This client accepts no commands: the control plane stays with the host application. */
-        fun spec(outputDelayMs: Int, requiredLeadTimeMs: Int, minBufferMs: Int) = PlayerStateObject(
+        /**
+         * Without [volume] this client accepts no commands: the control plane stays with the
+         * host application. With it, the server may set the volume and mute.
+         */
+        fun spec(
+            outputDelayMs: Int,
+            requiredLeadTimeMs: Int,
+            minBufferMs: Int,
+            volume: VolumeState? = null,
+        ) = PlayerStateObject(
             outputDelayMs = outputDelayMs,
             requiredLeadTimeMs = requiredLeadTimeMs,
             minBufferMs = minBufferMs,
-            supportedCommands = emptyList(),
+            supportedCommands = if (volume == null) emptyList() else listOf(PlayerCommand.VOLUME, PlayerCommand.MUTE),
+            volume = volume?.volume?.coerceIn(0, 100),
+            muted = volume?.muted,
         )
     }
 }

@@ -1,5 +1,6 @@
 // sendspin-kmp from github.com/music-assistant/mobile-app (Apache-2.0, see
-// LICENSE and NOTICE), Android target only.
+// LICENSE and NOTICE), Android target only - changed to take volume and mute
+// commands from the server.
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlin.plugin.serialization")
