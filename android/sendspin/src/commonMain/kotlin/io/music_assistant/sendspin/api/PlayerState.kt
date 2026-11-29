@@ -22,6 +22,8 @@ public sealed interface PlayerState {
         val attempt: Int,
         val nextRetryAtMs: Long?,
         val audio: AudioStatus,
+        /** Why the last attempt ended, for display. */
+        val lastError: String? = null,
     ) : PlayerState
 
     /** No retry. Leaves only on a config change. */

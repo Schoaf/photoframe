@@ -8,3 +8,4 @@ Changes for HA Display:
 - Optional unpaired access (SendspinDeps.allowUnpairedAccess): the player
   stays connected unpaired instead of refusing the server. PlayerState.Connected
   reports whether it is paired, and the Android key store can be cleared.
+- PlayerState.Reconnecting tells why the last attempt ended.

@@ -30,6 +30,7 @@ import io.music_assistant.sendspin.audio.StreamPhase
 import io.music_assistant.sendspin.clock.ClockProbe
 import io.music_assistant.sendspin.clock.ClockSync
 import io.music_assistant.sendspin.connection.ConnectionState
+import io.music_assistant.sendspin.connection.DropReason
 import io.music_assistant.sendspin.connection.ConnectionSupervisor
 import io.music_assistant.sendspin.identity.SendspinTrustStore
 import io.music_assistant.sendspin.noise.crypto.CryptographyKotlinNoiseCrypto
@@ -446,8 +447,10 @@ internal class SendspinPlayerImpl(
                         connection.attempt,
                         connection.retryAtMicros / 1_000,
                         audio,
+                        connection.reason.describe(),
                     )
-                    is ConnectionState.WaitingForNetwork -> PlayerState.Reconnecting(connection.attempt, null, audio)
+                    is ConnectionState.WaitingForNetwork ->
+                        PlayerState.Reconnecting(connection.attempt, null, audio, connection.reason.describe())
                     is ConnectionState.Failed -> PlayerState.Failed(connection.cause)
                 }
             }.collect { _state.value = it }
@@ -506,4 +509,16 @@ internal class SendspinPlayerImpl(
         /** Ongoing buffer the server keeps queued; absorbs Wi-Fi and WebRTC jitter. */
         const val MIN_BUFFER_MS = 1_000
     }
+}
+
+private fun Throwable.brief(): String = message ?: this::class.simpleName.orEmpty()
+
+private fun DropReason.describe(): String = when (this) {
+    is DropReason.ConnectFailed -> "connect failed: ${cause.brief()}"
+    is DropReason.Lost -> "connection lost" + (cause?.let { ": ${it.brief()}" } ?: "")
+    DropReason.ServerClosed -> "server closed the connection"
+    is DropReason.Rejected -> "rejected: $goodbye"
+    DropReason.Silent -> "server stopped answering"
+    is DropReason.Protocol -> "protocol error: ${cause.brief()}"
+    is DropReason.IncompatibleProtocol -> "incompatible protocol: ${cause.brief()}"
 }
