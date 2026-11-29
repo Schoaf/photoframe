@@ -474,4 +474,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupStart => 'Starten';
+
+  @override
+  String musicPlayerName(String name) {
+    return 'Erscheint in Music Assistant als: $name';
+  }
 }

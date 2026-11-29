@@ -470,4 +470,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupStart => 'Start';
+
+  @override
+  String musicPlayerName(String name) {
+    return 'Shows up in Music Assistant as: $name';
+  }
 }

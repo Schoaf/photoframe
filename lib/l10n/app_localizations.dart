@@ -883,6 +883,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Starten'**
   String get setupStart;
+
+  /// No description provided for @musicPlayerName.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint in Music Assistant als: {name}'**
+  String musicPlayerName(String name);
 }
 
 class _AppLocalizationsDelegate

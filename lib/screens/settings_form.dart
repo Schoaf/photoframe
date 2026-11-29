@@ -744,6 +744,10 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       SettingsSection.music => [
         field('musicServer', l10n.musicServer, hint: 'homeassistant.local'),
         Text(_musicStatus(l10n, music), style: theme.textTheme.titleMedium),
+        Text(
+          l10n.musicPlayerName(ref.watch(settingsProvider).deviceName),
+          style: theme.textTheme.bodyMedium,
+        ),
         const SizedBox(height: 8),
         if (music.status
             case != MusicPlayerStatus.off && != MusicPlayerStatus.unsupported)
@@ -776,7 +780,17 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
                 color: Colors.white,
                 child: QrImageView(data: token, size: 220),
               ),
-              Expanded(child: SelectableText(token)),
+              Expanded(
+                child: SelectableText(
+                  token,
+                  // Monospace keeps O apart from 0 when it is read off or
+                  // recognised by a phone camera.
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFamily: 'monospace',
+                    height: 1.5,
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),

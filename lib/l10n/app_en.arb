@@ -132,5 +132,7 @@
   "musicCauseRejected": "The server turned the player away",
   "musicCauseIncompatible": "The Music Assistant version does not fit",
   "musicCauseSetup": "The player could not start",
-  "setupStart": "Start"
+  "setupStart": "Start",
+  "musicPlayerName": "Shows up in Music Assistant as: {name}",
+  "@musicPlayerName": {"placeholders": {"name": {"type": "String"}}}
 }
