@@ -13,6 +13,8 @@ public sealed interface PlayerState {
         val source: SourceStatus = SourceStatus.Off,
         /** The input signal that the source last reported. It does not change while no stream runs. */
         val sourceSignal: SourceSignal = SourceSignal.Present,
+        /** False while connected without a pairing (unpaired access). */
+        val paired: Boolean = true,
     ) : PlayerState
 
     /** Connection lost; retry scheduled. [nextRetryAtMs] is null while waiting for the network. */

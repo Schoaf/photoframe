@@ -184,6 +184,7 @@ internal class SendspinPlayerImpl(
 
     private suspend fun runEnabled() = coroutineScope {
         val trustStore = SendspinTrustStore.load(deps.keyStore, crypto)
+        if (deps.allowUnpairedAccess && !trustStore.unpairedAccessEnabled) trustStore.setUnpairedAccessEnabled(true)
         val clockSync = ClockSync(deps.clock)
         val pipeline = AudioPipeline(
             deps.sink,
@@ -434,12 +435,13 @@ internal class SendspinPlayerImpl(
                 pipeline.status,
                 sourceStatus,
                 sourceSignal,
-            ) { connection, audio, source, signal ->
+                trustStore.paired,
+            ) { connection, audio, source, signal, paired ->
                 when (connection) {
                     ConnectionState.Idle -> PlayerState.Connecting(0)
                     is ConnectionState.Connecting -> PlayerState.Connecting(connection.attempt)
                     is ConnectionState.Active ->
-                        PlayerState.Connected(playerId, serverName, clockSync.quality(), audio, source, signal)
+                        PlayerState.Connected(playerId, serverName, clockSync.quality(), audio, source, signal, paired)
                     is ConnectionState.Backoff -> PlayerState.Reconnecting(
                         connection.attempt,
                         connection.retryAtMicros / 1_000,

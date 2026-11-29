@@ -58,6 +58,12 @@ public class SendspinDeps(
     public val encoders: EncoderFactory? = null,
     /** The output's volume for the server to set; without it the player takes no commands. */
     public val volume: PlayerVolume? = null,
+    /**
+     * Stay connected while unpaired instead of refusing the server, so the
+     * server can pair by token on the open connection or allow unpaired
+     * playback. Only for a client that dials a server it was configured for.
+     */
+    public val allowUnpairedAccess: Boolean = false,
 )
 
 /**

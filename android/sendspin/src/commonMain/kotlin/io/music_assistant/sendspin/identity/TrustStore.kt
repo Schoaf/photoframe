@@ -13,6 +13,9 @@ import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.atomicfu.updateAndGet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -40,6 +43,11 @@ internal class SendspinTrustStore private constructor(
     initialState: TrustBlob,
 ) {
     private val state = atomic(initialState)
+
+    private val _paired = MutableStateFlow(initialState.records.isNotEmpty())
+
+    /** True while a server holds a long-term record, i.e. pairing completed. */
+    val paired: StateFlow<Boolean> = _paired.asStateFlow()
 
     val clientId: String get() = identity.clientId
 
@@ -197,6 +205,7 @@ internal class SendspinTrustStore private constructor(
         // writes could land on disk reversed and resurrect old state after a restart.
         synchronized(persistLock) {
             val newState = state.updateAndGet(transform)
+            _paired.value = newState.records.isNotEmpty()
             keyStore.write(TRUST_KEY, json.encodeToString(newState).encodeToByteArray())
         }
     }

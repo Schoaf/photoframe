@@ -5,3 +5,6 @@ Changes for HA Display:
 - Android target only; iOS sources and the publishing setup removed.
 - The player accepts the server's volume and mute commands through the
   optional PlayerVolume port and reports volume and mute in client/state.
+- Optional unpaired access (SendspinDeps.allowUnpairedAccess): the player
+  stays connected unpaired instead of refusing the server. PlayerState.Connected
+  reports whether it is paired, and the Android key store can be cleared.

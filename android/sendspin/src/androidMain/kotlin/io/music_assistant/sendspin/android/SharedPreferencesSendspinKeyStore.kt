@@ -23,6 +23,11 @@ public class SharedPreferencesSendspinKeyStore(context: Context) : SendspinKeySt
         prefs.edit().remove(key).apply()
     }
 
+    /** Forgets identity and pairings: the next player lifetime is a new device. Not while one runs. */
+    public fun clear() {
+        prefs.edit().clear().commit()
+    }
+
     private companion object {
         const val FILE_NAME = "io.music_assistant.sendspin.keys"
     }
