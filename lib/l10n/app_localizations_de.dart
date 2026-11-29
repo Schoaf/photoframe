@@ -471,4 +471,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get musicCauseSetup => 'Der Player konnte nicht starten';
+
+  @override
+  String get setupStart => 'Starten';
 }

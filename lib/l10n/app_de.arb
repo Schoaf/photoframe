@@ -272,5 +272,6 @@
   "musicCauseRefused": "Music Assistant hat die Verbindung abgelehnt",
   "musicCauseRejected": "Der Server hat den Player abgewiesen",
   "musicCauseIncompatible": "Die Version von Music Assistant passt nicht",
-  "musicCauseSetup": "Der Player konnte nicht starten"
+  "musicCauseSetup": "Der Player konnte nicht starten",
+  "setupStart": "Starten"
 }

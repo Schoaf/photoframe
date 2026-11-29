@@ -877,6 +877,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Der Player konnte nicht starten'**
   String get musicCauseSetup;
+
+  /// No description provided for @setupStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten'**
+  String get setupStart;
 }
 
 class _AppLocalizationsDelegate

@@ -45,6 +45,9 @@ Future<void> main() async {
       overrides: [
         settingsProvider.overrideWith(() => SettingsNotifier(settings)),
         deviceIdProvider.overrideWithValue(deviceId),
+        isSetupDoneProvider.overrideWith(
+          () => IsSetupDoneNotifier(isDone: settings.isConfigured),
+        ),
       ],
       child: const HaDisplayApp(),
     ),
@@ -74,22 +77,39 @@ class HaDisplayApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: settings.isConfigured
+      home: ref.watch(isSetupDoneProvider)
           ? const DisplayScreen()
           : const _SetupScreen(),
     );
   }
 }
 
+/// Whether the first setup is over. Saving doesn't end it - "Start" does,
+/// so the settings stay open while they're being filled in.
+class IsSetupDoneNotifier extends Notifier<bool> {
+  IsSetupDoneNotifier({required this.isDone});
+
+  final bool isDone;
+
+  @override
+  bool build() => isDone;
+
+  void finish() => state = true;
+}
+
+final isSetupDoneProvider = NotifierProvider<IsSetupDoneNotifier, bool>(
+  () => IsSetupDoneNotifier(isDone: false),
+);
+
 /// First start: nothing to show yet.
-class _SetupScreen extends StatefulWidget {
+class _SetupScreen extends ConsumerStatefulWidget {
   const _SetupScreen();
 
   @override
-  State<_SetupScreen> createState() => _SetupScreenState();
+  ConsumerState<_SetupScreen> createState() => _SetupScreenState();
 }
 
-class _SetupScreenState extends State<_SetupScreen> {
+class _SetupScreenState extends ConsumerState<_SetupScreen> {
   var _section = SettingsSection.general;
 
   void _show(SettingsSection section) => setState(() => _section = section);
@@ -99,7 +119,22 @@ class _SetupScreenState extends State<_SetupScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(title: Text(l10n.setupTitle)),
+      appBar: AppBar(
+        title: Text(l10n.setupTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: FilledButton.icon(
+              // Saved photos or dashboard plus a PIN.
+              onPressed: ref.watch(settingsProvider).isConfigured
+                  ? ref.read(isSetupDoneProvider.notifier).finish
+                  : null,
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.setupStart),
+            ),
+          ),
+        ],
+      ),
       body: Row(
         children: [
           SizedBox(

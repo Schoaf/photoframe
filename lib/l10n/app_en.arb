@@ -131,5 +131,6 @@
   "musicCauseRefused": "Music Assistant refused the connection",
   "musicCauseRejected": "The server turned the player away",
   "musicCauseIncompatible": "The Music Assistant version does not fit",
-  "musicCauseSetup": "The player could not start"
+  "musicCauseSetup": "The player could not start",
+  "setupStart": "Start"
 }
