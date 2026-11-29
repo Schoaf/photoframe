@@ -49,7 +49,7 @@ The settings screen opens on first start:
 
 - **PIN:** 4–8 digits. You need it to open the menu.
 - **Synology Photos:**
-  - NAS address, e.g. `http://192.168.1.10:5000`.
+  - NAS address, e.g. `http://192.168.1.10:5000`, or `https://192.168.1.10:5001` (port 5001 for https). A self-signed certificate works: the app remembers the NAS's first certificate and from then on accepts only that one.
   - A user, ideally a dedicated one with **no 2-factor sign-in** and read access to the album.
   - Tap "Alben laden" and pick the album. An album named `FotoFrame` is preselected.
 - **Dashboard:** the full URL, e.g. `http://homeassistant.local:8123/lovelace/0`.

@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 import 'screens/display_screen.dart';
 import 'screens/settings_form.dart';
 import 'services/kiosk.dart';
+import 'services/nas_certificate.dart';
 import 'state/mqtt.dart';
 import 'state/music.dart';
 import 'state/settings.dart';
@@ -19,6 +23,10 @@ Future<void> main() async {
   PaintingBinding.instance.imageCache
     ..maximumSize = 60
     ..maximumSizeBytes = 40 << 20;
+  // Every HTTP client, also the image cache's, so https to the NAS works.
+  HttpOverrides.global = NasCertificateOverrides(
+    await SharedPreferences.getInstance(),
+  );
   final settings = await loadSettings();
   final deviceId = await loadDeviceId();
   await SystemChrome.setPreferredOrientations([
