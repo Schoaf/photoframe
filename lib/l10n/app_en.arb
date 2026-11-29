@@ -111,5 +111,15 @@
   "speechTest": "Test",
   "speechSample": "This is how loud announcements are",
   "motionScreenOffNever": "Screen off without motion: never",
-  "motionHint": "The front camera detects motion – evaluated on the tablet only, nothing is stored or sent. Motion switches the screen back on, unless Home Assistant switched it off. When the room is darker than the set brightness (0–255), no motion counts – lower = more sensitive in little light."
+  "motionHint": "The front camera detects motion – evaluated on the tablet only, nothing is stored or sent. Motion switches the screen back on, unless Home Assistant switched it off. When the room is darker than the set brightness (0–255), no motion counts – lower = more sensitive in little light.",
+  "sectionMusic": "Music Assistant",
+  "musicHint": "The tablet then plays as a Music Assistant speaker itself, named as in \"Home Assistant control\". Music Assistant sets its volume too. Create the token in Music Assistant under Settings → Profile → Tokens. Needs Android 9 or later.",
+  "musicStatusOff": "Player off",
+  "musicStatusConnecting": "Player connecting …",
+  "musicStatusConnected": "Player connected",
+  "musicStatusFailed": "Player failed: {cause}",
+  "musicStatusUnsupported": "The player needs Android 9 or later.",
+  "musicServer": "Music Assistant server",
+  "musicHint": "The tablet then plays as a Music Assistant speaker itself, named as in \"Home Assistant control\", and Music Assistant sets its volume. The host name is enough as server, e.g. homeassistant.local (port 8927). Needs Android 9 or later.",
+  "musicPairHint": "Pair once: in Music Assistant, open this player under Settings → Players, choose \"Pair\" and then \"Enter token\" and paste this token - for example scan the QR code with a phone and copy it."
 }

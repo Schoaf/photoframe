@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/photo_item.dart';
@@ -7,6 +8,8 @@ import '../services/ha_calendar.dart';
 import '../services/ha_media.dart';
 import '../services/synology_photos_client.dart';
 import '../state/display_state.dart';
+import '../services/music_player.dart';
+import '../state/music.dart';
 import '../state/settings.dart';
 import 'qr_scan_screen.dart';
 
@@ -20,6 +23,7 @@ enum SettingsSection {
   dashboard(Icons.dashboard),
   haInfo(Icons.wb_sunny_outlined),
   mqtt(Icons.hub),
+  music(Icons.speaker),
   updates(Icons.system_update_alt);
 
   const SettingsSection(this.icon);
@@ -32,6 +36,7 @@ enum SettingsSection {
     dashboard => l10n.sectionDashboard,
     haInfo => l10n.sectionHaInfo,
     mqtt => l10n.sectionMqtt,
+    music => l10n.sectionMusic,
     updates => l10n.sectionUpdates,
   };
 }
@@ -104,6 +109,7 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       'mqttHost': TextEditingController(text: _settings.mqttHost),
       'updateRepo': TextEditingController(text: _settings.updateRepo),
       'githubToken': TextEditingController(text: _settings.githubToken),
+      'musicServer': TextEditingController(text: _settings.musicServer),
       'mqttPort': TextEditingController(text: '${_settings.mqttPort}'),
       'mqttUser': TextEditingController(text: _settings.mqttUser),
       'mqttPassword': TextEditingController(text: _settings.mqttPassword),
@@ -265,6 +271,7 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       mqttHost: _value('mqttHost'),
       updateRepo: _value('updateRepo'),
       githubToken: _value('githubToken'),
+      musicServer: _value('musicServer'),
       mqttPort: int.tryParse(_value('mqttPort')) ?? 1883,
       mqttUser: _value('mqttUser'),
       mqttPassword: _text['mqttPassword']!.text,
@@ -280,10 +287,20 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
     );
   }
 
+  String _musicStatus(AppLocalizations l10n, MusicPlayerState state) =>
+      switch (state.status) {
+        MusicPlayerStatus.off => l10n.musicStatusOff,
+        MusicPlayerStatus.connecting => l10n.musicStatusConnecting,
+        MusicPlayerStatus.connected => l10n.musicStatusConnected,
+        MusicPlayerStatus.failed => l10n.musicStatusFailed(state.detail),
+        MusicPlayerStatus.unsupported => l10n.musicStatusUnsupported,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final music = ref.watch(musicPlayerStateProvider);
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: 32, bottom: 12),
       child: Text(title, style: theme.textTheme.titleLarge),
@@ -690,6 +707,29 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
         ),
         field('deviceName', l10n.deviceName),
         Text(l10n.mqttHint, style: theme.textTheme.bodyMedium),
+      ],
+      SettingsSection.music => [
+        field('musicServer', l10n.musicServer, hint: 'homeassistant.local'),
+        Text(_musicStatus(l10n, music), style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (music.pairingToken case final token?
+            when music.status != MusicPlayerStatus.connected) ...[
+          Text(l10n.musicPairHint, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 24,
+            children: [
+              ColoredBox(
+                color: Colors.white,
+                child: QrImageView(data: token, size: 220),
+              ),
+              Expanded(child: SelectableText(token)),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(l10n.musicHint, style: theme.textTheme.bodyMedium),
       ],
       SettingsSection.updates => [
         pair(

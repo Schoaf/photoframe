@@ -49,6 +49,11 @@ android {
         }
     }
 
+    // The version for the Music Assistant player's device info.
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
@@ -70,4 +75,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // The Music Assistant player (Sendspin); only used from Android 9 on.
+    implementation(project(":sendspin"))
+    implementation("io.ktor:ktor-client-okhttp:3.5.2")
+    implementation("io.ktor:ktor-client-websockets:3.5.2")
 }

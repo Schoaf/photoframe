@@ -403,4 +403,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get motionHint =>
       'The front camera detects motion – evaluated on the tablet only, nothing is stored or sent. Motion switches the screen back on, unless Home Assistant switched it off. When the room is darker than the set brightness (0–255), no motion counts – lower = more sensitive in little light.';
+
+  @override
+  String get sectionMusic => 'Music Assistant';
+
+  @override
+  String get musicStatusOff => 'Player off';
+
+  @override
+  String get musicStatusConnecting => 'Player connecting …';
+
+  @override
+  String get musicStatusConnected => 'Player connected';
+
+  @override
+  String musicStatusFailed(String cause) {
+    return 'Player failed: $cause';
+  }
+
+  @override
+  String get musicStatusUnsupported => 'The player needs Android 9 or later.';
+
+  @override
+  String get musicServer => 'Music Assistant server';
+
+  @override
+  String get musicHint =>
+      'The tablet then plays as a Music Assistant speaker itself, named as in \"Home Assistant control\", and Music Assistant sets its volume. The host name is enough as server, e.g. homeassistant.local (port 8927). Needs Android 9 or later.';
+
+  @override
+  String get musicPairHint =>
+      'Pair once: in Music Assistant, open this player under Settings → Players, choose \"Pair\" and then \"Enter token\" and paste this token - for example scan the QR code with a phone and copy it.';
 }

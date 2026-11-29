@@ -769,6 +769,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Frontkamera erkennt Bewegung – ausgewertet nur am Tablet, nichts wird gespeichert oder gesendet. Bei Bewegung geht der Bildschirm wieder an, außer Home Assistant hat ihn ausgeschaltet. Ist der Raum dunkler als die eingestellte Helligkeit (0–255), zählt keine Bewegung – kleiner = empfindlicher bei wenig Licht.'**
   String get motionHint;
+
+  /// No description provided for @sectionMusic.
+  ///
+  /// In de, this message translates to:
+  /// **'Music Assistant'**
+  String get sectionMusic;
+
+  /// No description provided for @musicStatusOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Player aus'**
+  String get musicStatusOff;
+
+  /// No description provided for @musicStatusConnecting.
+  ///
+  /// In de, this message translates to:
+  /// **'Player verbindet …'**
+  String get musicStatusConnecting;
+
+  /// No description provided for @musicStatusConnected.
+  ///
+  /// In de, this message translates to:
+  /// **'Player verbunden'**
+  String get musicStatusConnected;
+
+  /// No description provided for @musicStatusFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Player fehlgeschlagen: {cause}'**
+  String musicStatusFailed(String cause);
+
+  /// No description provided for @musicStatusUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Player braucht Android 9 oder neuer.'**
+  String get musicStatusUnsupported;
+
+  /// No description provided for @musicServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Music Assistant Server'**
+  String get musicServer;
+
+  /// No description provided for @musicHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Tablet spielt dann selbst als Lautsprecher von Music Assistant, unter dem Gerätenamen aus „Home Assistant Steuerung“, und Music Assistant regelt seine Lautstärke. Als Server reicht der Rechnername, z. B. homeassistant.local (Port 8927). Braucht Android 9 oder neuer.'**
+  String get musicHint;
+
+  /// No description provided for @musicPairHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Einmal koppeln: In Music Assistant unter Einstellungen → Player diesen Player öffnen, „Koppeln“ und dann „Token eingeben“ wählen und diesen Token einfügen - zum Beispiel den QR-Code mit dem Handy scannen und kopieren.'**
+  String get musicPairHint;
 }
 
 class _AppLocalizationsDelegate

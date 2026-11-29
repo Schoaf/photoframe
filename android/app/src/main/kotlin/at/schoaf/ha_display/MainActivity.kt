@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private lateinit var kiosk: Kiosk
+    private var musicPlayer: MusicPlayer? = null
 
     // The power button - only reported to registered receivers.
     private val screenReceiver = object : BroadcastReceiver() {
@@ -44,6 +45,7 @@ class MainActivity : FlutterActivity() {
         unregisterReceiver(screenReceiver)
         KeyService.setAppInFront(false)
         kiosk.dispose()
+        musicPlayer?.dispose()
         super.onDestroy()
     }
 
@@ -52,6 +54,8 @@ class MainActivity : FlutterActivity() {
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ha_display/kiosk")
         kiosk = Kiosk(this, channel)
         channel.setMethodCallHandler(kiosk)
+        val music = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ha_display/music")
+        musicPlayer = MusicPlayer(this, music).also(music::setMethodCallHandler)
     }
 
     override fun onResume() {

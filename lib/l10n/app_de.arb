@@ -247,5 +247,19 @@
   "speechTest": "Probe",
   "speechSample": "So laut ist die Ansage",
   "motionScreenOffNever": "Bildschirm aus ohne Bewegung: nie",
-  "motionHint": "Die Frontkamera erkennt Bewegung – ausgewertet nur am Tablet, nichts wird gespeichert oder gesendet. Bei Bewegung geht der Bildschirm wieder an, außer Home Assistant hat ihn ausgeschaltet. Ist der Raum dunkler als die eingestellte Helligkeit (0–255), zählt keine Bewegung – kleiner = empfindlicher bei wenig Licht."
+  "motionHint": "Die Frontkamera erkennt Bewegung – ausgewertet nur am Tablet, nichts wird gespeichert oder gesendet. Bei Bewegung geht der Bildschirm wieder an, außer Home Assistant hat ihn ausgeschaltet. Ist der Raum dunkler als die eingestellte Helligkeit (0–255), zählt keine Bewegung – kleiner = empfindlicher bei wenig Licht.",
+  "sectionMusic": "Music Assistant",
+  "musicStatusOff": "Player aus",
+  "musicStatusConnecting": "Player verbindet …",
+  "musicStatusConnected": "Player verbunden",
+  "musicStatusFailed": "Player fehlgeschlagen: {cause}",
+  "@musicStatusFailed": {
+    "placeholders": {
+      "cause": {"type": "String"}
+    }
+  },
+  "musicStatusUnsupported": "Der Player braucht Android 9 oder neuer.",
+  "musicServer": "Music Assistant Server",
+  "musicHint": "Das Tablet spielt dann selbst als Lautsprecher von Music Assistant, unter dem Gerätenamen aus „Home Assistant Steuerung“, und Music Assistant regelt seine Lautstärke. Als Server reicht der Rechnername, z. B. homeassistant.local (Port 8927). Braucht Android 9 oder neuer.",
+  "musicPairHint": "Einmal koppeln: In Music Assistant unter Einstellungen → Player diesen Player öffnen, „Koppeln“ und dann „Token eingeben“ wählen und diesen Token einfügen - zum Beispiel den QR-Code mit dem Handy scannen und kopieren."
 }

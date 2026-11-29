@@ -33,6 +33,7 @@ class Settings {
     this.devicesView = 'geraete',
     this.updateRepo = 'Schoaf/photoframe',
     this.githubToken = '',
+    this.musicServer = '',
     this.slideSeconds = 15,
     this.isShuffled = true,
     this.isFinishedFlashOn = false,
@@ -97,6 +98,11 @@ class Settings {
 
   /// Read-only token for [updateRepo] while it is private.
   final String githubToken;
+
+  /// Host of Music Assistant (its Sendspin server), e.g.
+  /// `homeassistant.local` - the tablet then plays as a player of its own,
+  /// named [deviceName].
+  final String musicServer;
   final int slideSeconds;
   final bool isShuffled;
 
@@ -150,6 +156,7 @@ class Settings {
     String? devicesView,
     String? updateRepo,
     String? githubToken,
+    String? musicServer,
     int? slideSeconds,
     bool? isShuffled,
     bool? isFinishedFlashOn,
@@ -185,6 +192,7 @@ class Settings {
     devicesView: devicesView ?? this.devicesView,
     updateRepo: updateRepo ?? this.updateRepo,
     githubToken: githubToken ?? this.githubToken,
+    musicServer: musicServer ?? this.musicServer,
     slideSeconds: slideSeconds ?? this.slideSeconds,
     isShuffled: isShuffled ?? this.isShuffled,
     isFinishedFlashOn: isFinishedFlashOn ?? this.isFinishedFlashOn,
@@ -235,6 +243,7 @@ Future<Settings> loadSettings() async {
     devicesView: prefs.getString('devices_view') ?? 'geraete',
     updateRepo: prefs.getString('update_repo') ?? 'Schoaf/photoframe',
     githubToken: secrets[_kGithubToken] ?? '',
+    musicServer: prefs.getString('music_server') ?? '',
     slideSeconds: prefs.getInt('slide_seconds') ?? 15,
     isShuffled: prefs.getBool('is_shuffled') ?? true,
     isFinishedFlashOn: prefs.getBool('finished_flash') ?? false,
@@ -279,6 +288,7 @@ Future<void> saveSettings(Settings settings) async {
   await prefs.setString('warnings_view', settings.warningsView);
   await prefs.setString('devices_view', settings.devicesView);
   await prefs.setString('update_repo', settings.updateRepo);
+  await prefs.setString('music_server', settings.musicServer);
   await prefs.setInt('slide_seconds', settings.slideSeconds);
   await prefs.setBool('is_shuffled', settings.isShuffled);
   await prefs.setBool('finished_flash', settings.isFinishedFlashOn);

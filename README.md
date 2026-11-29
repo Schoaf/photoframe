@@ -14,6 +14,7 @@ Kiosk app for a wall tablet: a photo frame with a Home Assistant overlay and das
 - **Charging:** a device on the charger shows as a big battery in the middle with its name and level. Swipe it away until it next charges.
 - **Appliance done (optional):** the whole screen blinks with "X ist fertig", and/or the tablet says it.
 - **Screen off without motion:** the front camera turns the screen off after a set time without motion and on again at motion. The brightness below which the room counts as dark is set in the app.
+- **Music Assistant speaker (Android 9+):** the tablet plays as a Sendspin player of Music Assistant itself, and Music Assistant sets its volume.
 - **Kiosk:** device owner, boots into the app, and the menu is behind a PIN. The settings are split into sections, and the app updates itself from GitHub releases.
 
 ## Set up the tablet
@@ -360,6 +361,14 @@ A tap on the overlay opens a view of the dashboard:
 - **Where it shows:** While a chosen player plays, a tile below the weather shows cover, title, artist and the time left. A paused player stays for 15 minutes.
 - **Controls:** Tapping the tile shows previous, play/pause and next for a few seconds.
 - **Phone:** HA only sees what plays on players it knows, e.g. Spotify (via the Spotify integration), Cast, Sonos or Music Assistant.
+
+### The tablet as a speaker
+
+- **Set up:** In the settings under "Music Assistant", enter the server's host, e.g. `homeassistant.local`. The app connects to Music Assistant's Sendspin server on port 8927 and shows up there as a player with the device name.
+- **Pair once:** The connection is encrypted, so Music Assistant pairs the player once. The settings show a pairing token as text and QR code. In Music Assistant, open the player under Settings → Players, choose "Pair", then "Enter token", and paste the token.
+- **Volume:** Music Assistant sets the tablet's media volume, and the volume keys report back to it.
+- **Android 9 or later:** The player needs Android 9 or later (the LineageOS tablet). On Android 8 the app works as before without it.
+- **Code:** The player is [sendspin-kmp](https://github.com/music-assistant/mobile-app/tree/main/sendspin-kmp) from the Music Assistant app (Apache-2.0) in `android/sendspin/`, extended by the volume and mute commands (see its `NOTICE`).
 
 ## Slideshow
 
