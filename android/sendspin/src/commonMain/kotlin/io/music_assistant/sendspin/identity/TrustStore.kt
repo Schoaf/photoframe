@@ -44,10 +44,10 @@ internal class SendspinTrustStore private constructor(
 ) {
     private val state = atomic(initialState)
 
-    private val _paired = MutableStateFlow(initialState.records.isNotEmpty())
+    private val _pairedServers = MutableStateFlow(initialState.pairedServers())
 
-    /** True while a server holds a long-term record, i.e. pairing completed. */
-    val paired: StateFlow<Boolean> = _paired.asStateFlow()
+    /** Servers a completed pairing stored a record for; the pre-provisioned shared record is none. */
+    val pairedServers: StateFlow<Set<String>> = _pairedServers.asStateFlow()
 
     val clientId: String get() = identity.clientId
 
@@ -205,7 +205,7 @@ internal class SendspinTrustStore private constructor(
         // writes could land on disk reversed and resurrect old state after a restart.
         synchronized(persistLock) {
             val newState = state.updateAndGet(transform)
-            _paired.value = newState.records.isNotEmpty()
+            _pairedServers.value = newState.pairedServers()
             keyStore.write(TRUST_KEY, json.encodeToString(newState).encodeToByteArray())
         }
     }
@@ -326,3 +326,5 @@ internal data class TrustBlob(
         const val CURRENT_VERSION = 1
     }
 }
+
+private fun TrustBlob.pairedServers(): Set<String> = records.mapNotNullTo(mutableSetOf()) { it.serverId }

@@ -436,13 +436,23 @@ internal class SendspinPlayerImpl(
                 pipeline.status,
                 sourceStatus,
                 sourceSignal,
-                trustStore.paired,
-            ) { connection, audio, source, signal, paired ->
+                trustStore.pairedServers,
+            ) { connection, audio, source, signal, pairedServers ->
                 when (connection) {
                     ConnectionState.Idle -> PlayerState.Connecting(0)
                     is ConnectionState.Connecting -> PlayerState.Connecting(connection.attempt)
                     is ConnectionState.Active ->
-                        PlayerState.Connected(playerId, serverName, clockSync.quality(), audio, source, signal, paired)
+                        PlayerState.Connected(
+                            playerId,
+                            serverName,
+                            clockSync.quality(),
+                            audio,
+                            source,
+                            signal,
+                            // A pairing made on this connection only shows in the store.
+                            paired = connection.info.trustLevel == TrustLevel.USER ||
+                                connection.info.serverId in pairedServers,
+                        )
                     is ConnectionState.Backoff -> PlayerState.Reconnecting(
                         connection.attempt,
                         connection.retryAtMicros / 1_000,
