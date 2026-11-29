@@ -291,10 +291,42 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       switch (state.status) {
         MusicPlayerStatus.off => l10n.musicStatusOff,
         MusicPlayerStatus.connecting => l10n.musicStatusConnecting,
+        MusicPlayerStatus.unpaired => l10n.musicStatusUnpaired,
         MusicPlayerStatus.connected => l10n.musicStatusConnected,
-        MusicPlayerStatus.failed => l10n.musicStatusFailed(state.detail),
+        MusicPlayerStatus.failed => l10n.musicStatusFailed(
+          switch (state.detail) {
+            'Unauthorized' || 'Unpaired' => l10n.musicCauseRefused,
+            'ServerRejected' => l10n.musicCauseRejected,
+            'IncompatibleProtocol' => l10n.musicCauseIncompatible,
+            'SetupFailed' => l10n.musicCauseSetup,
+            final other => other,
+          },
+        ),
         MusicPlayerStatus.unsupported => l10n.musicStatusUnsupported,
       };
+
+  Future<void> _resetPairing(AppLocalizations l10n) async {
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.musicResetPairing),
+        content: Text(l10n.musicResetPairingConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.musicResetPairing),
+          ),
+        ],
+      ),
+    );
+    if (isConfirmed ?? false) {
+      await ref.read(musicPlayerProvider).resetPairing();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -712,6 +744,25 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
         field('musicServer', l10n.musicServer, hint: 'homeassistant.local'),
         Text(_musicStatus(l10n, music), style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
+        if (music.status
+            case != MusicPlayerStatus.off && != MusicPlayerStatus.unsupported)
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: ref.read(musicPlayerProvider).connect,
+                icon: const Icon(Icons.sync),
+                label: Text(l10n.musicConnect),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _resetPairing(l10n),
+                icon: const Icon(Icons.link_off),
+                label: Text(l10n.musicResetPairing),
+              ),
+            ],
+          ),
+        const SizedBox(height: 12),
         if (music.pairingToken case final token?
             when music.status != MusicPlayerStatus.connected) ...[
           Text(l10n.musicPairHint, style: theme.textTheme.bodyMedium),

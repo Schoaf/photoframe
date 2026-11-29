@@ -261,5 +261,13 @@
   "musicStatusUnsupported": "Der Player braucht Android 9 oder neuer.",
   "musicServer": "Music Assistant Server",
   "musicHint": "Das Tablet spielt dann selbst als Lautsprecher von Music Assistant, unter dem Gerätenamen aus „Home Assistant Steuerung“, und Music Assistant regelt seine Lautstärke. Als Server reicht der Rechnername, z. B. homeassistant.local (Port 8927). Braucht Android 9 oder neuer.",
-  "musicPairHint": "Einmal koppeln: In Music Assistant unter Einstellungen → Player diesen Player öffnen, „Koppeln“ und dann „Token eingeben“ wählen und diesen Token einfügen - zum Beispiel den QR-Code mit dem Handy scannen und kopieren."
+  "musicPairHint": "Noch nicht gekoppelt. In Music Assistant unter Einstellungen → Player diesen Player öffnen und mit diesem Token koppeln, oder dort die Wiedergabe ohne Kopplung erlauben. Am iPhone die Kamera auf den Text (nicht den QR-Code) richten und den Text kopieren: QR-Codes mit reinem Text öffnet die Kamera nicht.",
+  "musicStatusUnpaired": "Player verbunden, aber nicht gekoppelt",
+  "musicConnect": "Jetzt verbinden",
+  "musicResetPairing": "Kopplung zurücksetzen",
+  "musicResetPairingConfirm": "Das Tablet meldet sich danach als neues Gerät bei Music Assistant und muss neu gekoppelt werden. Den alten Player kannst du in Music Assistant löschen.",
+  "musicCauseRefused": "Music Assistant hat die Verbindung abgelehnt",
+  "musicCauseRejected": "Der Server hat den Player abgewiesen",
+  "musicCauseIncompatible": "Die Version von Music Assistant passt nicht",
+  "musicCauseSetup": "Der Player konnte nicht starten"
 }

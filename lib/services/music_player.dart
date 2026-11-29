@@ -1,13 +1,20 @@
 import 'package:flutter/services.dart';
 
 /// What the Music Assistant player is doing, as the native side reports it.
-enum MusicPlayerStatus { off, connecting, connected, failed, unsupported }
+enum MusicPlayerStatus {
+  off,
+  connecting,
+  unpaired,
+  connected,
+  failed,
+  unsupported,
+}
 
 /// Dart side of the native Music Assistant player (android/.../MusicPlayer.kt).
 class MusicPlayer {
   MusicPlayer({
     required void Function(MusicPlayerStatus status, String detail) onStatus,
-    required void Function(String token) onPairingToken,
+    required void Function(String? token) onPairingToken,
     this.channel = const MethodChannel('ha_display/music'),
   }) {
     channel.setMethodCallHandler((call) async {
@@ -16,7 +23,7 @@ class MusicPlayer {
           final (status, detail) = parseStatus(call.arguments as String);
           onStatus(status, detail);
         case 'pairingToken':
-          onPairingToken(call.arguments as String);
+          onPairingToken(call.arguments as String?);
       }
     });
   }
@@ -37,6 +44,12 @@ class MusicPlayer {
   /// The token to pair the player in Music Assistant, once it asked for it.
   Future<String?> pairingToken() =>
       channel.invokeMethod<String>('pairingToken');
+
+  /// Tries now instead of after the next wait.
+  Future<void> connect() => channel.invokeMethod<void>('connect');
+
+  /// A new identity: Music Assistant sees a new device, to be paired again.
+  Future<void> resetPairing() => channel.invokeMethod<void>('resetPairing');
 
   void dispose() => channel.setMethodCallHandler(null);
 }

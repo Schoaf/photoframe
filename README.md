@@ -365,7 +365,8 @@ A tap on the overlay opens a view of the dashboard:
 ### The tablet as a speaker
 
 - **Set up:** In the settings under "Music Assistant", enter the server's host, e.g. `homeassistant.local`. The app connects to Music Assistant's Sendspin server on port 8927 and shows up there as a player with the device name.
-- **Pair once:** The connection is encrypted, so Music Assistant pairs the player once. The settings show a pairing token as text and QR code. In Music Assistant, open the player under Settings → Players, choose "Pair", then "Enter token", and paste the token.
+- **Pair once:** The connection is encrypted, so Music Assistant pairs the player once. Until then the player stays connected unpaired, and the settings show a pairing token as text and QR code. In Music Assistant, open the player under Settings → Players and pair it with the token, or allow it to play unpaired. An iPhone camera doesn't open the QR code (plain text); point it at the token text and copy that.
+- **Buttons:** "Connect now" tries at once instead of after the next wait. "Reset pairing" gives the tablet a new identity: Music Assistant then sees a new device to pair, and the old player can be deleted there.
 - **Volume:** Music Assistant sets the tablet's media volume, and the volume keys report back to it.
 - **Android 9 or later:** The player needs Android 9 or later (the LineageOS tablet). On Android 8 the app works as before without it.
 - **Code:** The player is [sendspin-kmp](https://github.com/music-assistant/mobile-app/tree/main/sendspin-kmp) from the Music Assistant app (Apache-2.0) in `android/sendspin/`, extended by the volume and mute commands (see its `NOTICE`).

@@ -39,18 +39,22 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 // The tablet as a Music Assistant player (Sendspin), so no other app is
-// needed. MA sets the media volume; the keys report back. The player pairs
-// once: its pairing token is shown in the settings and pasted into MA.
+// needed. MA sets the media volume; the keys report back. The player stays
+// connected while unpaired, so MA can pair it with the token shown in the
+// settings, or allow it to play unpaired.
 class MusicPlayer(context: Context, private val channel: MethodChannel) :
     MethodChannel.MethodCallHandler {
     private val context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val config = MutableStateFlow<LocalPlayerConfig?>(null)
     private val http by lazy { HttpClient(OkHttp) { install(WebSockets) } }
+    private val keyStore by lazy { SharedPreferencesSendspinKeyStore(context) }
     private var player: Player? = null
     private var volume: MediaVolume? = null
     private var retry: Job? = null
@@ -67,6 +71,14 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
                 ),
             )
             "pairingToken" -> result.success(pairingToken)
+            "connect" -> {
+                connect()
+                result.success(null)
+            }
+            "resetPairing" -> scope.launch {
+                resetPairing()
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -99,7 +111,7 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
         val deps = SendspinDeps(
             sink = AudioTrackSink(context, ElapsedRealtimeClock),
             decoders = AndroidDecoderFactory(),
-            keyStore = SharedPreferencesSendspinKeyStore(context),
+            keyStore = keyStore,
             httpClient = http,
             online = connectivityOnline(context, scope),
             approvePairing = { token ->
@@ -117,6 +129,8 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
             ),
             clock = ElapsedRealtimeClock,
             volume = volume,
+            // It only dials the server set in the settings.
+            allowUnpairedAccess = true,
         )
         val player = SendspinPlayer(config, deps, scope).also { this.player = it }
         scope.launch {
@@ -128,17 +142,43 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
         }
     }
 
-    /**
-     * A failed player stays failed until its config changes - but pairing in MA
-     * needs it to come back, so it tries again after a while.
-     */
+    /** A failed player stays failed until its config changes, so it tries again after a while. */
     private fun retryLater() {
-        val failed = config.value ?: return
         retry?.cancel()
         retry = scope.launch {
             delay(RETRY_MILLIS)
-            config.value = null
-            config.value = failed
+            restart()
+        }
+    }
+
+    /** Now instead of after the next wait. */
+    private fun connect() {
+        val player = player ?: return
+        retry?.cancel()
+        if (player.state.value is PlayerState.Failed) {
+            retry = scope.launch { restart() }
+        } else {
+            player.checkConnection()
+        }
+    }
+
+    /** Off and on again; a new player lifetime that reads its keys afresh. */
+    private suspend fun restart(between: () -> Unit = {}) {
+        val current = config.value
+        config.value = null
+        // The player must see the null, which a direct reset would conflate away.
+        player?.let { player -> withTimeoutOrNull(STOP_MILLIS) { player.state.first { it == PlayerState.Disabled } } }
+        between()
+        config.value = current
+    }
+
+    /** A new identity: MA sees a new device, to be paired again. */
+    private suspend fun resetPairing() {
+        retry?.cancel()
+        restart {
+            keyStore.clear()
+            pairingToken = null
+            channel.invokeMethod("pairingToken", null)
         }
     }
 
@@ -153,6 +193,7 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
     private companion object {
         const val TAG = "MusicPlayer"
         const val RETRY_MILLIS = 30_000L
+        const val STOP_MILLIS = 5_000L
 
         /** A host gets the port and path of MA's Sendspin server; a URL stays as it is. */
         fun sendspinUrl(server: String): String {
@@ -167,7 +208,7 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
         fun describe(state: PlayerState): String = when (state) {
             PlayerState.Disabled -> "off"
             is PlayerState.Connecting, is PlayerState.Reconnecting -> "connecting"
-            is PlayerState.Connected -> "connected"
+            is PlayerState.Connected -> if (state.paired) "connected" else "unpaired"
             is PlayerState.Failed -> "failed: ${state.cause}"
         }
     }

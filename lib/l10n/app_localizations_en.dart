@@ -433,5 +433,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicPairHint =>
-      'Pair once: in Music Assistant, open this player under Settings → Players, choose \"Pair\" and then \"Enter token\" and paste this token - for example scan the QR code with a phone and copy it.';
+      'Not paired yet. In Music Assistant, open this player under Settings → Players and pair it with this token, or allow it to play unpaired there. On an iPhone point the camera at the text (not the QR code) and copy it: the camera does not open QR codes with plain text.';
+
+  @override
+  String get musicStatusUnpaired => 'Player connected, but not paired';
+
+  @override
+  String get musicConnect => 'Connect now';
+
+  @override
+  String get musicResetPairing => 'Reset pairing';
+
+  @override
+  String get musicResetPairingConfirm =>
+      'The tablet then shows up in Music Assistant as a new device and needs pairing again. You can delete the old player in Music Assistant.';
+
+  @override
+  String get musicCauseRefused => 'Music Assistant refused the connection';
+
+  @override
+  String get musicCauseRejected => 'The server turned the player away';
+
+  @override
+  String get musicCauseIncompatible =>
+      'The Music Assistant version does not fit';
+
+  @override
+  String get musicCauseSetup => 'The player could not start';
 }

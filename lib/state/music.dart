@@ -21,7 +21,7 @@ class MusicPlayerStateNotifier extends Notifier<MusicPlayerState> {
     pairingToken: state.pairingToken,
   );
 
-  void setPairingToken(String token) =>
+  void setPairingToken(String? token) =>
       state = (status: state.status, detail: state.detail, pairingToken: token);
 }
 

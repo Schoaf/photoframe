@@ -821,8 +821,56 @@ abstract class AppLocalizations {
   /// No description provided for @musicPairHint.
   ///
   /// In de, this message translates to:
-  /// **'Einmal koppeln: In Music Assistant unter Einstellungen → Player diesen Player öffnen, „Koppeln“ und dann „Token eingeben“ wählen und diesen Token einfügen - zum Beispiel den QR-Code mit dem Handy scannen und kopieren.'**
+  /// **'Noch nicht gekoppelt. In Music Assistant unter Einstellungen → Player diesen Player öffnen und mit diesem Token koppeln, oder dort die Wiedergabe ohne Kopplung erlauben. Am iPhone die Kamera auf den Text (nicht den QR-Code) richten und den Text kopieren: QR-Codes mit reinem Text öffnet die Kamera nicht.'**
   String get musicPairHint;
+
+  /// No description provided for @musicStatusUnpaired.
+  ///
+  /// In de, this message translates to:
+  /// **'Player verbunden, aber nicht gekoppelt'**
+  String get musicStatusUnpaired;
+
+  /// No description provided for @musicConnect.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt verbinden'**
+  String get musicConnect;
+
+  /// No description provided for @musicResetPairing.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopplung zurücksetzen'**
+  String get musicResetPairing;
+
+  /// No description provided for @musicResetPairingConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Tablet meldet sich danach als neues Gerät bei Music Assistant und muss neu gekoppelt werden. Den alten Player kannst du in Music Assistant löschen.'**
+  String get musicResetPairingConfirm;
+
+  /// No description provided for @musicCauseRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'Music Assistant hat die Verbindung abgelehnt'**
+  String get musicCauseRefused;
+
+  /// No description provided for @musicCauseRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server hat den Player abgewiesen'**
+  String get musicCauseRejected;
+
+  /// No description provided for @musicCauseIncompatible.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Version von Music Assistant passt nicht'**
+  String get musicCauseIncompatible;
+
+  /// No description provided for @musicCauseSetup.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Player konnte nicht starten'**
+  String get musicCauseSetup;
 }
 
 class _AppLocalizationsDelegate

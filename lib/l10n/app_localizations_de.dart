@@ -436,5 +436,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get musicPairHint =>
-      'Einmal koppeln: In Music Assistant unter Einstellungen → Player diesen Player öffnen, „Koppeln“ und dann „Token eingeben“ wählen und diesen Token einfügen - zum Beispiel den QR-Code mit dem Handy scannen und kopieren.';
+      'Noch nicht gekoppelt. In Music Assistant unter Einstellungen → Player diesen Player öffnen und mit diesem Token koppeln, oder dort die Wiedergabe ohne Kopplung erlauben. Am iPhone die Kamera auf den Text (nicht den QR-Code) richten und den Text kopieren: QR-Codes mit reinem Text öffnet die Kamera nicht.';
+
+  @override
+  String get musicStatusUnpaired => 'Player verbunden, aber nicht gekoppelt';
+
+  @override
+  String get musicConnect => 'Jetzt verbinden';
+
+  @override
+  String get musicResetPairing => 'Kopplung zurücksetzen';
+
+  @override
+  String get musicResetPairingConfirm =>
+      'Das Tablet meldet sich danach als neues Gerät bei Music Assistant und muss neu gekoppelt werden. Den alten Player kannst du in Music Assistant löschen.';
+
+  @override
+  String get musicCauseRefused =>
+      'Music Assistant hat die Verbindung abgelehnt';
+
+  @override
+  String get musicCauseRejected => 'Der Server hat den Player abgewiesen';
+
+  @override
+  String get musicCauseIncompatible =>
+      'Die Version von Music Assistant passt nicht';
+
+  @override
+  String get musicCauseSetup => 'Der Player konnte nicht starten';
 }
