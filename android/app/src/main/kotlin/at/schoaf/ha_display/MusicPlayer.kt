@@ -91,7 +91,9 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
             config.value = null
             return true
         }
-        val endpoint = Endpoint.WebSocket(url = sendspinUrl(server), wire = WireVersion.SPEC_1_0)
+        val url = sendspinUrl(server)
+        Log.i(TAG, "server: $url")
+        val endpoint = Endpoint.WebSocket(url = url, wire = WireVersion.SPEC_1_0)
         val next = LocalPlayerConfig(
             endpoint = endpoint,
             deviceName = name.ifBlank { "HA Display" },
@@ -194,20 +196,32 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
         const val TAG = "MusicPlayer"
         const val RETRY_MILLIS = 30_000L
         const val STOP_MILLIS = 5_000L
+        const val SENDSPIN_PORT = 8927
+        const val WEB_UI_PORT = 8095
 
-        /** A host gets the port and path of MA's Sendspin server; a URL stays as it is. */
+        /**
+         * MA's Sendspin server, from a host, host:port or any MA address - also
+         * the web UI's (http://host:8095): only a URL with a path stays as it is.
+         */
         fun sendspinUrl(server: String): String {
             val trimmed = server.trim().trimEnd('/')
-            if ("://" in trimmed) {
-                return trimmed.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://")
+            val scheme = trimmed.substringBefore("://", "").lowercase()
+            val rest = trimmed.substringAfter("://")
+            if ('/' in rest) {
+                return when (scheme) {
+                    "https", "wss" -> "wss://$rest"
+                    else -> "ws://$rest"
+                }
             }
-            val host = if (':' in trimmed) trimmed else "$trimmed:8927"
-            return "ws://$host/sendspin"
+            val host = rest.substringBefore(':')
+            val port = rest.substringAfter(':', "").toIntOrNull()?.takeIf { it != WEB_UI_PORT } ?: SENDSPIN_PORT
+            return "ws://$host:$port/sendspin"
         }
 
         fun describe(state: PlayerState): String = when (state) {
             PlayerState.Disabled -> "off"
-            is PlayerState.Connecting, is PlayerState.Reconnecting -> "connecting"
+            is PlayerState.Connecting -> "connecting: ${state.attempt + 1}"
+            is PlayerState.Reconnecting -> "waiting: ${state.lastError.orEmpty()}"
             is PlayerState.Connected -> if (state.paired) "connected" else "unpaired"
             is PlayerState.Failed -> "failed: ${state.cause}"
         }

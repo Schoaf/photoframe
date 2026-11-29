@@ -8,7 +8,6 @@ import '../l10n/app_localizations.dart';
 import '../state/display_state.dart';
 import '../state/motion.dart';
 import '../state/mqtt.dart';
-import '../state/music.dart';
 import '../state/settings.dart';
 import '../state/updates.dart';
 import '../utils/tap_sequence.dart';
@@ -90,7 +89,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen>
   Widget build(BuildContext context) {
     // Keeps the MQTT connection alive as long as the display exists.
     ref.watch(mqttBridgeProvider);
-    ref.watch(musicPlayerProvider);
     ref.watch(motionScreenOffProvider);
     ref.watch(autoUpdateProvider);
     ref.listen(

@@ -411,7 +411,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicStatusOff => 'Player off';
 
   @override
-  String get musicStatusConnecting => 'Player connecting …';
+  String musicStatusConnecting(String attempt) {
+    return 'Player connecting … (attempt $attempt)';
+  }
+
+  @override
+  String musicStatusWaiting(String error) {
+    return 'Not connected, trying again shortly. Last error: $error';
+  }
 
   @override
   String get musicStatusConnected => 'Player connected';

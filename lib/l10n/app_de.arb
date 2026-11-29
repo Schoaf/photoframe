@@ -250,7 +250,10 @@
   "motionHint": "Die Frontkamera erkennt Bewegung – ausgewertet nur am Tablet, nichts wird gespeichert oder gesendet. Bei Bewegung geht der Bildschirm wieder an, außer Home Assistant hat ihn ausgeschaltet. Ist der Raum dunkler als die eingestellte Helligkeit (0–255), zählt keine Bewegung – kleiner = empfindlicher bei wenig Licht.",
   "sectionMusic": "Music Assistant",
   "musicStatusOff": "Player aus",
-  "musicStatusConnecting": "Player verbindet …",
+  "musicStatusConnecting": "Player verbindet … (Versuch {attempt})",
+  "@musicStatusConnecting": {"placeholders": {"attempt": {"type": "String"}}},
+  "musicStatusWaiting": "Keine Verbindung, neuer Versuch gleich. Letzter Fehler: {error}",
+  "@musicStatusWaiting": {"placeholders": {"error": {"type": "String"}}},
   "musicStatusConnected": "Player verbunden",
   "musicStatusFailed": "Player fehlgeschlagen: {cause}",
   "@musicStatusFailed": {

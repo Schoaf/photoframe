@@ -785,8 +785,14 @@ abstract class AppLocalizations {
   /// No description provided for @musicStatusConnecting.
   ///
   /// In de, this message translates to:
-  /// **'Player verbindet …'**
-  String get musicStatusConnecting;
+  /// **'Player verbindet … (Versuch {attempt})'**
+  String musicStatusConnecting(String attempt);
+
+  /// No description provided for @musicStatusWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung, neuer Versuch gleich. Letzter Fehler: {error}'**
+  String musicStatusWaiting(String error);
 
   /// No description provided for @musicStatusConnected.
   ///

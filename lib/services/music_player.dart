@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 enum MusicPlayerStatus {
   off,
   connecting,
+  waiting,
   unpaired,
   connected,
   failed,

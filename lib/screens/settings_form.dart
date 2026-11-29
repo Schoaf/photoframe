@@ -287,23 +287,24 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
     );
   }
 
-  String _musicStatus(AppLocalizations l10n, MusicPlayerState state) =>
-      switch (state.status) {
-        MusicPlayerStatus.off => l10n.musicStatusOff,
-        MusicPlayerStatus.connecting => l10n.musicStatusConnecting,
-        MusicPlayerStatus.unpaired => l10n.musicStatusUnpaired,
-        MusicPlayerStatus.connected => l10n.musicStatusConnected,
-        MusicPlayerStatus.failed => l10n.musicStatusFailed(
-          switch (state.detail) {
-            'Unauthorized' || 'Unpaired' => l10n.musicCauseRefused,
-            'ServerRejected' => l10n.musicCauseRejected,
-            'IncompatibleProtocol' => l10n.musicCauseIncompatible,
-            'SetupFailed' => l10n.musicCauseSetup,
-            final other => other,
-          },
-        ),
-        MusicPlayerStatus.unsupported => l10n.musicStatusUnsupported,
-      };
+  String _musicStatus(
+    AppLocalizations l10n,
+    MusicPlayerState state,
+  ) => switch (state.status) {
+    MusicPlayerStatus.off => l10n.musicStatusOff,
+    MusicPlayerStatus.connecting => l10n.musicStatusConnecting(state.detail),
+    MusicPlayerStatus.waiting => l10n.musicStatusWaiting(state.detail),
+    MusicPlayerStatus.unpaired => l10n.musicStatusUnpaired,
+    MusicPlayerStatus.connected => l10n.musicStatusConnected,
+    MusicPlayerStatus.failed => l10n.musicStatusFailed(switch (state.detail) {
+      'Unauthorized' || 'Unpaired' => l10n.musicCauseRefused,
+      'ServerRejected' => l10n.musicCauseRejected,
+      'IncompatibleProtocol' => l10n.musicCauseIncompatible,
+      'SetupFailed' => l10n.musicCauseSetup,
+      final other => other,
+    }),
+    MusicPlayerStatus.unsupported => l10n.musicStatusUnsupported,
+  };
 
   Future<void> _resetPairing(AppLocalizations l10n) async {
     final isConfirmed = await showDialog<bool>(

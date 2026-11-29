@@ -8,6 +8,7 @@ import 'screens/display_screen.dart';
 import 'screens/settings_form.dart';
 import 'services/kiosk.dart';
 import 'state/mqtt.dart';
+import 'state/music.dart';
 import 'state/settings.dart';
 import 'theme/app_theme.dart';
 
@@ -48,6 +49,8 @@ class HaDisplayApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    // Also during the first setup, so the speaker can be paired then.
+    ref.watch(musicPlayerProvider);
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
