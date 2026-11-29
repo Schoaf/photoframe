@@ -25,9 +25,9 @@ tablet_w = 155.3;
 tablet_t = 8.2;
 camera_room = 1.5;      // behind the tablet, for the camera bump
 pocket_clearance = 0.3; // per side
-// Tablet edge to lit display area (display 215 x 135).
-bezel_left = 22.6;      // USB side
-bezel_right = 16.6;     // home button side
+// Tablet edge to lit display area, measured.
+bezel_left = 17;        // USB side
+bezel_right = 19;       // home button side
 bezel_top = 10.15;
 bezel_bottom = 10.15;
 
@@ -104,9 +104,9 @@ module case_body() {
           cube([plunger_d + 2 * act_clear, plunger_d + 2 * act_clear, CT]);
       }
     }
-    // USB plug and cable, open to the back
-    translate([-case_w / 2 + 2, -usb_w / 2, front_skin])
-      cube([x0 - c + case_w / 2 - 2 + 0.01, usb_w, CT]);
+    // USB plug and cable, through the full depth: the plug is as thick as the tablet
+    translate([-case_w / 2 + 2, -usb_w / 2, -1])
+      cube([x0 - c + case_w / 2 - 2 + 0.01, usb_w, CT + 2]);
     // Speakers, open to the back
     for (s = [[y_top - speaker[1], y_top - speaker[0]], [y0 + speaker[0], y0 + speaker[1]]])
       translate([x0 + tablet_l + c - 0.01, s[0], front_skin])

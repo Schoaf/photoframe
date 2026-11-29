@@ -11,13 +11,13 @@ PAGE_W, PAGE_H = 210, 297
 
 INNER_H = 211.5
 # From the right inner edge / bottom, seen from the back.
-PLUNGERS = [(54.5, "Power"), (75.5, "Lauter/Leiser"), (86.5, "Lauter/Leiser")]
+PLUNGERS = [(58.5, "Power"), (79.5, "Lauter/Leiser"), (90.5, "Lauter/Leiser")]
 PLUNGER_BOTTOM = 18.1
 PLUNGER_HOLE = 5
 # From the right inner edge / top.
-USB = (2.25, 20.6, 96.75, 114.75)
+USB = (2.25, 24.6, 96.75, 114.75)
 # From the left inner edge / top, seen from the back.
-SPEAKERS = [(18.6, 26.6, 50.1, 69.1), (18.6, 26.6, 142.4, 161.4)]
+SPEAKERS = [(14.6, 22.6, 50.1, 69.1), (14.6, 22.6, 142.4, 161.4)]
 SPEAKER_HOLE = 5
 
 
