@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -44,10 +45,19 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 public class AudioTrackSink(
     context: Context,
     private val clock: MonotonicClock,
+    /** The output to play on; null leaves the choice to Android. */
+    private val preferredOutput: () -> AudioDeviceInfo? = { null },
 ) : AudioSink {
     private val logger = Logger.withTag("Sendspin.AudioTrackSink")
     private val context = context.applicationContext
     private val audioManager = this.context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val openTracks = java.util.concurrent.CopyOnWriteArraySet<AudioTrack>()
+
+    /** Applies [preferredOutput] again, to the tracks already playing. */
+    public fun reroute() {
+        val device = preferredOutput()
+        for (track in openTracks) runCatching { track.setPreferredDevice(device) }
+    }
 
     override fun open(format: SinkFormat): SinkHandle {
         require(format.isPcm) { "AudioTrackSink plays PCM only, got ${format.codec}" }
@@ -91,6 +101,8 @@ public class AudioTrackSink(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching { track.setStartThresholdInFrames(1) }
         }
+        runCatching { track.setPreferredDevice(preferredOutput()) }
+        openTracks += track
         track.play()
         logger.i {
             "AudioTrack opened: ${format.sampleRate}Hz ${format.channels}ch ${format.bitDepth}bit, " +
@@ -223,6 +235,7 @@ public class AudioTrackSink(
         override fun underrunCount(): Int = runCatching { track.underrunCount }.getOrDefault(0)
 
         override fun close() {
+            openTracks -= track
             track.removeOnRoutingChangedListener(routingListener)
             runCatching { context.unregisterReceiver(noisyReceiver) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

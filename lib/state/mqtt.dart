@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/mqtt_bridge.dart';
 import 'display_state.dart';
+import 'music.dart';
 import 'settings.dart';
 
 const _kDeviceIdKey = 'device_id';
@@ -51,7 +52,9 @@ final mqttBridgeProvider = Provider<MqttBridge?>((ref) {
     settingsNotifier: ref.read(settingsProvider.notifier),
     currentState: () => ref.read(displayProvider),
     currentSettings: () => ref.read(settingsProvider),
+    currentAudioOutputs: () => ref.read(audioOutputsProvider),
   );
+  ref.listen(audioOutputsProvider, (_, _) => bridge.publishState());
   ref.listen(displayProvider, (_, _) => bridge.publishState());
   ref.listen(settingsProvider, (_, _) => bridge.publishState());
   bridge.start();

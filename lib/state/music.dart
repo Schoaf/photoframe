@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/music_player.dart';
@@ -30,12 +31,34 @@ final musicPlayerStateProvider =
       MusicPlayerStateNotifier.new,
     );
 
+/// The paired Bluetooth devices, as the player reports them.
+class AudioOutputsNotifier extends Notifier<List<BluetoothOutput>> {
+  @override
+  List<BluetoothOutput> build() => const [];
+
+  void set(List<BluetoothOutput> outputs) {
+    if (!listEquals(outputs, state)) state = outputs;
+  }
+}
+
+final audioOutputsProvider =
+    NotifierProvider<AudioOutputsNotifier, List<BluetoothOutput>>(
+      AudioOutputsNotifier.new,
+    );
+
 /// Runs while the display exists (watched there); follows the settings.
 final musicPlayerProvider = Provider<MusicPlayer>((ref) {
   final notifier = ref.read(musicPlayerStateProvider.notifier);
   final player = MusicPlayer(
     onStatus: notifier.setStatus,
     onPairingToken: notifier.setPairingToken,
+    onAudioOutputs: ref.read(audioOutputsProvider.notifier).set,
+  );
+  player.audioOutputs().then(ref.read(audioOutputsProvider.notifier).set);
+  ref.listen(
+    settingsProvider.select((settings) => settings.audioOutput),
+    (_, choice) => player.setAudioOutput(choice),
+    fireImmediately: true,
   );
   ref.onDispose(() {
     player.configure(server: '', name: '');

@@ -9,3 +9,5 @@ Changes for HA Display:
   stays connected unpaired instead of refusing the server. PlayerState.Connected
   reports whether it is paired, and the Android key store can be cleared.
 - PlayerState.Reconnecting tells why the last attempt ended.
+- AudioTrackSink plays on an optional preferred output and can reroute
+  the tracks already playing.

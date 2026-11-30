@@ -122,6 +122,15 @@ class Kiosk(
                 Manifest.permission.CAMERA,
                 DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED,
             )
+            // The paired speakers for the audio output.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                dpm.setPermissionGrantState(
+                    admin,
+                    activity.packageName,
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                    DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED,
+                )
+            }
             setAsHome()
         }
         if (activityManager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) return

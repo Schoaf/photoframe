@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ha_display/services/kiosk.dart';
 import 'package:ha_display/services/mqtt_bridge.dart';
+import 'package:ha_display/services/music_player.dart';
 import 'package:ha_display/state/display_state.dart';
 import 'package:ha_display/state/settings.dart';
 import 'package:mocktail/mocktail.dart';
@@ -81,6 +82,56 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('slide_seconds'), 30);
+  });
+
+  test('Home Assistant picks the audio output by name', () async {
+    const outputs = [
+      BluetoothOutput(address: 'AA:01', name: 'Box', isConnected: false),
+      BluetoothOutput(address: 'AA:02', name: 'Soundbar', isConnected: true),
+    ];
+    String state(String entity) => topics.states(
+      container.read(displayProvider),
+      container.read(settingsProvider),
+      audioOutputs: outputs,
+    )['ha_display/abc123/$entity/state']!;
+    bool pick(String name) => applyMqttCommand(
+      topics,
+      topics.command('audio_output'),
+      name,
+      display(),
+      container.read(settingsProvider.notifier),
+      audioOutputs: outputs,
+    );
+
+    final config = jsonDecode(
+      topics.discoveryConfigs(
+        'Frame',
+        audioOutputs: outputs,
+      )['homeassistant/select/ha_display_abc123/audio_output/config']!,
+    ) as Map<String, Object?>;
+    expect(config['options'], [
+      'Automatic',
+      'Tablet speaker',
+      'Box',
+      'Soundbar',
+    ]);
+    // Android's choice: the connected speaker.
+    expect(state('audio_output'), 'Automatic');
+    expect(state('audio_output_playing'), 'Soundbar');
+
+    expect(pick('Box'), isTrue);
+    await pumpEventQueue();
+    expect(container.read(settingsProvider).audioOutput, 'AA:01');
+    expect(state('audio_output'), 'Box');
+    // Not connected: the tablet plays meanwhile.
+    expect(state('audio_output_playing'), 'Tablet speaker');
+
+    expect(pick('Tablet speaker'), isTrue);
+    await pumpEventQueue();
+    expect(container.read(settingsProvider).audioOutput, 'speaker');
+    expect(state('audio_output_playing'), 'Tablet speaker');
+
+    expect(pick('Unknown'), isFalse);
   });
 
   test('settings from Home Assistant stay in range', () async {

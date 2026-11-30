@@ -34,6 +34,7 @@ class Settings {
     this.updateRepo = 'Schoaf/photoframe',
     this.githubToken = '',
     this.musicServer = '',
+    this.audioOutput = '',
     this.slideSeconds = 15,
     this.isShuffled = true,
     this.isFinishedFlashOn = false,
@@ -103,6 +104,10 @@ class Settings {
   /// `homeassistant.local` - the tablet then plays as a player of its own,
   /// named [deviceName].
   final String musicServer;
+
+  /// Where the music plays: '' Android's choice, `speaker` the tablet, or
+  /// a paired Bluetooth device's address.
+  final String audioOutput;
   final int slideSeconds;
   final bool isShuffled;
 
@@ -157,6 +162,7 @@ class Settings {
     String? updateRepo,
     String? githubToken,
     String? musicServer,
+    String? audioOutput,
     int? slideSeconds,
     bool? isShuffled,
     bool? isFinishedFlashOn,
@@ -193,6 +199,7 @@ class Settings {
     updateRepo: updateRepo ?? this.updateRepo,
     githubToken: githubToken ?? this.githubToken,
     musicServer: musicServer ?? this.musicServer,
+    audioOutput: audioOutput ?? this.audioOutput,
     slideSeconds: slideSeconds ?? this.slideSeconds,
     isShuffled: isShuffled ?? this.isShuffled,
     isFinishedFlashOn: isFinishedFlashOn ?? this.isFinishedFlashOn,
@@ -244,6 +251,7 @@ Future<Settings> loadSettings() async {
     updateRepo: prefs.getString('update_repo') ?? 'Schoaf/photoframe',
     githubToken: secrets[_kGithubToken] ?? '',
     musicServer: prefs.getString('music_server') ?? '',
+    audioOutput: prefs.getString('audio_output') ?? '',
     slideSeconds: prefs.getInt('slide_seconds') ?? 15,
     isShuffled: prefs.getBool('is_shuffled') ?? true,
     isFinishedFlashOn: prefs.getBool('finished_flash') ?? false,
@@ -289,6 +297,7 @@ Future<void> saveSettings(Settings settings) async {
   await prefs.setString('devices_view', settings.devicesView);
   await prefs.setString('update_repo', settings.updateRepo);
   await prefs.setString('music_server', settings.musicServer);
+  await prefs.setString('audio_output', settings.audioOutput);
   await prefs.setInt('slide_seconds', settings.slideSeconds);
   await prefs.setBool('is_shuffled', settings.isShuffled);
   await prefs.setBool('finished_flash', settings.isFinishedFlashOn);

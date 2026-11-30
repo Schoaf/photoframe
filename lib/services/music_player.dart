@@ -11,11 +11,46 @@ enum MusicPlayerStatus {
   unsupported,
 }
 
+/// A paired Bluetooth device the music can play on.
+class BluetoothOutput {
+  const BluetoothOutput({
+    required this.address,
+    required this.name,
+    required this.isConnected,
+  });
+
+  factory BluetoothOutput.fromMap(Map<Object?, Object?> map) => BluetoothOutput(
+    address: map['address'] as String,
+    name: map['name'] as String,
+    isConnected: map['isConnected'] as bool,
+  );
+
+  final String address;
+  final String name;
+  final bool isConnected;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BluetoothOutput &&
+      other.address == address &&
+      other.name == name &&
+      other.isConnected == isConnected;
+
+  @override
+  int get hashCode => Object.hash(address, name, isConnected);
+}
+
+List<BluetoothOutput> _outputs(Object? list) => [
+  for (final map in (list as List<Object?>? ?? const []))
+    BluetoothOutput.fromMap(map! as Map<Object?, Object?>),
+];
+
 /// Dart side of the native Music Assistant player (android/.../MusicPlayer.kt).
 class MusicPlayer {
   MusicPlayer({
     required void Function(MusicPlayerStatus status, String detail) onStatus,
     required void Function(String? token) onPairingToken,
+    required void Function(List<BluetoothOutput> outputs) onAudioOutputs,
     this.channel = const MethodChannel('ha_display/music'),
   }) {
     channel.setMethodCallHandler((call) async {
@@ -25,6 +60,8 @@ class MusicPlayer {
           onStatus(status, detail);
         case 'pairingToken':
           onPairingToken(call.arguments as String?);
+        case 'audioOutputs':
+          onAudioOutputs(_outputs(call.arguments));
       }
     });
   }
@@ -51,6 +88,14 @@ class MusicPlayer {
 
   /// A new identity: Music Assistant sees a new device, to be paired again.
   Future<void> resetPairing() => channel.invokeMethod<void>('resetPairing');
+
+  /// The paired Bluetooth devices; changes come through `onAudioOutputs`.
+  Future<List<BluetoothOutput>> audioOutputs() async =>
+      _outputs(await channel.invokeMethod<List<Object?>>('audioOutputs'));
+
+  /// See `Settings.audioOutput`.
+  Future<void> setAudioOutput(String choice) =>
+      channel.invokeMethod<void>('setAudioOutput', {'choice': choice});
 
   void dispose() => channel.setMethodCallHandler(null);
 }

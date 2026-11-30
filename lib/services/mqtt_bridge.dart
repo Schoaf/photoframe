@@ -5,6 +5,7 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
 import '../state/display_state.dart';
+import 'music_player.dart';
 import '../state/settings.dart';
 
 /// The tablet's keys Home Assistant can press: key, name, icon.
@@ -139,6 +140,39 @@ final _switchSettings = [
   ),
 ];
 
+const _automaticOutput = 'Automatic';
+const _speakerOutput = 'Tablet speaker';
+
+/// The audio output choice (`Settings.audioOutput`) as Home Assistant shows it.
+String _outputLabel(String choice, List<BluetoothOutput> outputs) =>
+    switch (choice) {
+      '' => _automaticOutput,
+      'speaker' => _speakerOutput,
+      _ =>
+        outputs.where((output) => output.address == choice).firstOrNull?.name ??
+            _automaticOutput,
+    };
+
+/// Back from [_outputLabel]; null for an unknown name.
+String? _outputChoice(String label, List<BluetoothOutput> outputs) =>
+    switch (label) {
+      _automaticOutput => '',
+      _speakerOutput => 'speaker',
+      _ => outputs.where((output) => output.name == label).firstOrNull?.address,
+    };
+
+/// Where the music actually plays: a chosen speaker that isn't connected
+/// leaves it to the tablet.
+String _playsOn(String choice, List<BluetoothOutput> outputs) {
+  final connected = outputs.where((output) => output.isConnected);
+  final bluetooth = switch (choice) {
+    '' => connected.firstOrNull,
+    'speaker' => null,
+    _ => connected.where((output) => output.address == choice).firstOrNull,
+  };
+  return bluetooth?.name ?? _speakerOutput;
+}
+
 /// Topics and Home Assistant MQTT discovery for one tablet. Pure, so it can
 /// be tested without a broker.
 class MqttTopics {
@@ -153,7 +187,10 @@ class MqttTopics {
 
   /// Retained discovery configs: topic → payload. Entity ids become e.g.
   /// `switch.<device name>_screen`.
-  Map<String, String> discoveryConfigs(String deviceName) {
+  Map<String, String> discoveryConfigs(
+    String deviceName, {
+    List<BluetoothOutput> audioOutputs = const [],
+  }) {
     final device = {
       'identifiers': ['ha_display_$deviceId'],
       'name': deviceName,
@@ -192,6 +229,20 @@ class MqttTopics {
         'state_topic': state('mode'),
         'command_topic': command('mode'),
         'options': [for (final mode in DisplayMode.values) mode.name],
+      }),
+      topic('select', 'audio_output'): jsonEncode({
+        ...entity('audio_output', 'Audio output', 'mdi:speaker-bluetooth'),
+        'state_topic': state('audio_output'),
+        'command_topic': command('audio_output'),
+        'options': [
+          _automaticOutput,
+          _speakerOutput,
+          for (final output in audioOutputs) output.name,
+        ],
+      }),
+      topic('sensor', 'audio_output_playing'): jsonEncode({
+        ...entity('audio_output_playing', 'Plays on', 'mdi:speaker'),
+        'state_topic': state('audio_output_playing'),
       }),
       topic('number', 'brightness'): jsonEncode({
         ...entity('brightness', 'Brightness', 'mdi:brightness-6'),
@@ -267,7 +318,13 @@ class MqttTopics {
   }
 
   /// Retained state topics for [display] and [settings].
-  Map<String, String> states(DisplayState display, Settings settings) => {
+  Map<String, String> states(
+    DisplayState display,
+    Settings settings, {
+    List<BluetoothOutput> audioOutputs = const [],
+  }) => {
+    state('audio_output'): _outputLabel(settings.audioOutput, audioOutputs),
+    state('audio_output_playing'): _playsOn(settings.audioOutput, audioOutputs),
     for (final setting in _numberSettings)
       state(setting.key): '${setting.read(settings)}',
     for (final setting in _switchSettings)
@@ -292,8 +349,9 @@ bool applyMqttCommand(
   String topic,
   String payload,
   DisplayNotifier display,
-  SettingsNotifier settings,
-) {
+  SettingsNotifier settings, {
+  List<BluetoothOutput> audioOutputs = const [],
+}) {
   for (final setting in _numberSettings) {
     if (topic != topics.command(setting.key)) continue;
     final value = double.tryParse(payload);
@@ -321,6 +379,10 @@ bool applyMqttCommand(
     final mode = DisplayMode.values.asNameMap()[payload];
     if (mode == null) return false;
     display.setMode(mode);
+  } else if (topic == topics.command('audio_output')) {
+    final choice = _outputChoice(payload, audioOutputs);
+    if (choice == null) return false;
+    settings.change((current) => current.copyWith(audioOutput: choice));
   } else if (topic == topics.command('brightness')) {
     final brightness = double.tryParse(payload);
     if (brightness == null) return false;
@@ -360,7 +422,10 @@ class MqttBridge {
     required this.settingsNotifier,
     required this.currentState,
     required this.currentSettings,
+    this.currentAudioOutputs = _noOutputs,
   });
+
+  static List<BluetoothOutput> _noOutputs() => const [];
 
   final Settings settings;
   final MqttTopics topics;
@@ -368,9 +433,12 @@ class MqttBridge {
   final SettingsNotifier settingsNotifier;
   final DisplayState Function() currentState;
   final Settings Function() currentSettings;
+  final List<BluetoothOutput> Function() currentAudioOutputs;
   MqttServerClient? _client;
   StreamSubscription<List<MqttReceivedMessage<MqttMessage>>>? _updates;
-  Map<String, String> _lastStates = const {};
+
+  /// Discovery configs and states as last published.
+  Map<String, String> _lastPublished = const {};
 
   Future<void> start() async {
     final client =
@@ -416,22 +484,27 @@ class MqttBridge {
   }
 
   void _announce() {
-    for (final MapEntry(:key, :value)
-        in topics.discoveryConfigs(settings.deviceName).entries) {
-      _publish(key, value);
-    }
-    _publish(topics.availability, 'online');
-    _lastStates = const {};
+    _lastPublished = const {};
     publishState();
+    _publish(topics.availability, 'online');
   }
 
-  /// Publishes only what changed since the last call.
+  /// Publishes only what changed since the last call - also the discovery,
+  /// whose audio outputs come and go.
   void publishState() {
-    final states = topics.states(currentState(), currentSettings());
-    for (final MapEntry(:key, :value) in states.entries) {
-      if (_lastStates[key] != value) _publish(key, value);
+    final outputs = currentAudioOutputs();
+    final messages = {
+      ...topics.discoveryConfigs(settings.deviceName, audioOutputs: outputs),
+      ...topics.states(
+        currentState(),
+        currentSettings(),
+        audioOutputs: outputs,
+      ),
+    };
+    for (final MapEntry(:key, :value) in messages.entries) {
+      if (_lastPublished[key] != value) _publish(key, value);
     }
-    _lastStates = states;
+    _lastPublished = messages;
   }
 
   void _onMessages(List<MqttReceivedMessage<MqttMessage>> messages) {
@@ -446,6 +519,7 @@ class MqttBridge {
         payload,
         display,
         settingsNotifier,
+        audioOutputs: currentAudioOutputs(),
       );
     }
   }

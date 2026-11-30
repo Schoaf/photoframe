@@ -47,7 +47,7 @@ import kotlin.math.roundToInt
 // The tablet as a Music Assistant player (Sendspin), so no other app is
 // needed. MA sets the media volume; the keys report back. The player stays
 // connected while unpaired, so MA can pair it with the token shown in the
-// settings, or allow it to play unpaired.
+// settings, or allow it to play unpaired. Plays on the chosen AudioOutput.
 class MusicPlayer(context: Context, private val channel: MethodChannel) :
     MethodChannel.MethodCallHandler {
     private val context = context.applicationContext
@@ -58,6 +58,8 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
     private var player: Player? = null
     private var volume: MediaVolume? = null
     private var retry: Job? = null
+    private var sink: AudioTrackSink? = null
+    private val output = AudioOutput(context) { onOutputChange() }
 
     /** Handed over by the player while it is unpaired. */
     private var pairingToken: String? = null
@@ -73,6 +75,11 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
             "pairingToken" -> result.success(pairingToken)
             "connect" -> {
                 connect()
+                result.success(null)
+            }
+            "audioOutputs" -> result.success(output.devices())
+            "setAudioOutput" -> {
+                output.choice = call.argument<String>("choice").orEmpty()
                 result.success(null)
             }
             "resetPairing" -> scope.launch {
@@ -111,7 +118,7 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
     private fun start() {
         val volume = MediaVolume(context).also { this.volume = it }
         val deps = SendspinDeps(
-            sink = AudioTrackSink(context, ElapsedRealtimeClock),
+            sink = AudioTrackSink(context, ElapsedRealtimeClock, output::preferred).also { this.sink = it },
             decoders = AndroidDecoderFactory(),
             keyStore = keyStore,
             httpClient = http,
@@ -142,6 +149,11 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
                 if (state is PlayerState.Failed) retryLater()
             }
         }
+    }
+
+    private fun onOutputChange() {
+        sink?.reroute()
+        channel.invokeMethod("audioOutputs", output.devices())
     }
 
     /** A failed player stays failed until its config changes, so it tries again after a while. */
@@ -188,6 +200,7 @@ class MusicPlayer(context: Context, private val channel: MethodChannel) :
         retry?.cancel()
         config.value = null
         volume?.dispose()
+        output.dispose()
         scope.cancel()
         http.close()
     }
