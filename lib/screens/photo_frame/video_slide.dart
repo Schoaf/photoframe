@@ -103,6 +103,9 @@ class _VideoSlideState extends ConsumerState<VideoSlide> {
     final controller = VideoPlayerController.file(
       file,
       viewType: VideoViewType.platformView,
+      // No audio focus: the music keeps playing, and the video doesn't
+      // pause when the music starts.
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     try {
       await controller.initialize();
