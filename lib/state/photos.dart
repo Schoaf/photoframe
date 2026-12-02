@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/photo_item.dart';
@@ -71,3 +72,28 @@ final albumItemsProvider =
     AsyncNotifierProvider<AlbumItemsNotifier, List<PhotoItem>>(
       AlbumItemsNotifier.new,
     );
+
+/// A photo's thumbnail from the Synology, cached on the tablet.
+CachedNetworkImageProvider photoImage(
+  SynologyPhotosClient client,
+  PhotoItem item,
+  ThumbnailSize size,
+) => CachedNetworkImageProvider(
+  client.thumbnailUrl(item, size: size),
+  cacheManager: mediaCache,
+  // The URL carries the session id, which changes on every login.
+  cacheKey: '${item.unitId}_${item.cacheKey}_${size.name}',
+);
+
+/// The photo the frame shows (or showed last) - the boards lie on a
+/// blurred copy of it.
+class CurrentPhotoNotifier extends Notifier<PhotoItem?> {
+  @override
+  PhotoItem? build() => null;
+
+  void show(PhotoItem item) => state = item;
+}
+
+final currentPhotoProvider = NotifierProvider<CurrentPhotoNotifier, PhotoItem?>(
+  CurrentPhotoNotifier.new,
+);

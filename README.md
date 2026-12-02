@@ -1,13 +1,13 @@
 # PhotoFrame
 
-Kiosk app for a wall tablet: a photo frame with a Home Assistant overlay and dashboard. Built for the Samsung Galaxy Tab A 10.1 (2016, SM-T585, Android 8.1) in landscape; needs Android 8.0 or newer.
+Kiosk app for a wall tablet: a photo frame with a Home Assistant overlay and its own weather and calendar boards. Built for the Samsung Galaxy Tab A 10.1 (2016, SM-T585, Android 8.1) in landscape; needs Android 8.0 or newer.
 
 ## Features
 
 - **Photo frame:** a slideshow of a Synology Photos album, with swiping, shuffle and a gallery. Videos play muted, with a sound button on touch.
 - **Overlay:** clock, weather now and tomorrow, today's and tomorrow's calendar events, running appliances with remaining time, and music with controls.
 - **Notices:** the warnings HA counts under "Wartung", one notice per device. Swipe one away for the rest of the day. Devices labelled `tablet_hide_entity` never show.
-- **Dashboard:** a tap on the weather, calendar, a notice or an appliance opens its dashboard view full screen. The photos come back after a while untouched.
+- **Weather and calendar:** a tap on the weather or the calendar opens a full-screen board: the weather with the course of the day and the next days, the calendar as a week with each day's weather. The photos come back after a while untouched.
 - **Control from HA (MQTT):** screen on/off, mode, brightness, next photo, reload, child lock and private mode.
 - **Child lock:** hardware keys, swiping and taps do nothing, and only HA switches the screen. A lock icon shows on touch.
 - **Private mode:** hides the calendar.
@@ -34,7 +34,6 @@ Android only allows this while **no accounts** are on the device. You don't need
    adb shell dpm set-device-owner at.schoaf.ha_display/.KioskAdminReceiver
    ```
 4. Add the accounts back.
-5. In the Play Store, update **Android System WebView**. The Home Assistant frontend needs a current WebView.
 
 Android 8.1 has two limits that the app can't change:
 
@@ -52,13 +51,12 @@ The settings screen opens on first start:
   - NAS address, e.g. `http://192.168.1.10:5000`, or `https://192.168.1.10:5001` (port 5001 for https). A self-signed certificate works: the app remembers the NAS's first certificate and from then on accepts only that one.
   - A user, ideally a dedicated one with **no 2-factor sign-in** and read access to the album.
   - Tap "Alben laden" and pick the album. An album named `FotoFrame` is preselected.
-- **Dashboard:** the full URL, e.g. `http://homeassistant.local:8123/lovelace/0`.
-- **Weather and notices:** token of the "Tablet" user (see below) and the weather entity.
+- **Home Assistant:** its address, e.g. `http://homeassistant.local:8123`, the token of the "Tablet" user (see below) and the weather entity.
 - **MQTT:** broker host, port, user and password.
 
 **Menu:** tap the top-left corner **5 times quickly**, then enter the PIN. The menu offers:
 
-- switch between photos and dashboard
+- switch between photos and the weather and calendar boards
 - settings, including the Tablet user's token, the weather entity and the time until the photos come back
 - "Kiosk beenden": the app goes behind the others. Use Android's navigation bar (on LineageOS: Settings → System → Buttons, on-screen navigation bar) to get around, and open PhotoFrame from the launcher to return; it locks again.
 - "Device Owner entfernen" (needed before uninstalling)
@@ -69,14 +67,8 @@ Create a **separate HA user** for the tablet, not your own:
 
 1. Settings → People → Users → add user "Tablet". **No** administrator rights.
 2. Sign in as "Tablet" and create a token under Profile → Security → Long-lived access tokens. Put it into the app's settings.
-3. Sign in to the dashboard on the tablet as "Tablet" too.
 
 The tablet then only has a restricted account. Note that a normal HA user can still read all states and switch devices; that's a limit of HA.
-
-### 4. Dashboard without header/sidebar
-
-1. Install [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) via HACS. The app adds `?kiosk` to the dashboard URL by itself.
-2. Switch to the dashboard once and sign in there with "Angemeldet bleiben". The login stays saved in the app.
 
 ## Home Assistant
 
@@ -86,14 +78,14 @@ The tablet announces itself via MQTT discovery as a device (name from the settin
 |---|---|
 | `switch.<name>_screen` | Screen on/off |
 | `switch.<name>_child_lock` | Child lock: the power and volume keys do nothing, only HA switches the screen; the photos can't be swiped, weather, agenda, notices, appliances and music don't react to taps - a tap or swipe shows a lock |
-| `switch.<name>_private` | Private mode: the agenda isn't shown (the dashboard stays as it is) |
-| `select.<name>_mode` | `photos` / `dashboard` |
+| `switch.<name>_private` | Private mode: the agenda and the calendar board aren't shown |
+| `select.<name>_mode` | `photos` / `dashboard` (the weather and calendar boards - still named after the HA dashboard they replace) |
 | `number.<name>_brightness` | 0–255 |
 | `switch.<name>_automatic_brightness` | Android's automatic brightness; setting a brightness switches it off. Needs the step below once |
 | `number.<name>_media_volume` | Media volume in percent |
 | `button.<name>_key_back`, `_key_home`, `_key_recent_apps` | Press these keys, for a tablet whose keys are out of reach. Need the step below once |
 | `button.<name>_next_photo` | Next photo |
-| `button.<name>_reload` | Reload photos/dashboard |
+| `button.<name>_reload` | Reload the photos and the calendar |
 
 The device is unavailable while the app is offline (MQTT last will).
 
@@ -235,9 +227,9 @@ template:
 - `ende` is the end time. Without it (Roborock), the app estimates the remaining time from `start` and `fortschritt` (0–100).
 - The fifth column of `geraete` is an optional status entity. While it says `Läuft`, an appliance past its end time stays listed, with a full bar and "noch ? min".
 - An appliance disappears once its end time has passed. The "fertig" notice takes over from there.
-- A tap on an appliance opens a card with what its device reports (program, temperature, spin speed, …): every entity of the device behind `quelle`, without hidden ones, buttons and updates. Hide an entity in HA to drop it from the card. An appliance with `ansicht` opens that dashboard view instead.
+- A tap on an appliance opens a card with what its device reports (program, temperature, spin speed, …): every entity of the device behind `quelle`, without hidden ones, buttons and updates. Hide an entity in HA to drop it from the card.
 
-**Appliance done:** Switch these on in the settings under "Wetter und Hinweise". Both only happen while the screen is on, and only when an appliance leaves the list in its last 5 minutes or above 95 %, so a cancelled program stays quiet. The blinking lasts 30 seconds or until a tap. The voice is Android's text to speech, at the volume set below that switch; "Probe" plays a sample. That volume is the media volume while it speaks, so music playing on the tablet changes along with it until the voice ends.
+**Appliance done:** Switch these on in the settings under "Home Assistant". Both only happen while the screen is on, and only when an appliance leaves the list in its last 5 minutes or above 95 %, so a cancelled program stays quiet. The blinking lasts 30 seconds or until a tap. The voice is Android's text to speech, at the volume set below that switch; "Probe" plays a sample. That volume is the media volume while it speaks, so music playing on the tablet changes along with it until the voice ends.
 
 **Charging:** Add the attribute `ladend` to `sensor.tablet_warnungen`. It finds every device with a charging sensor (class `battery_charging`, or the companion app's "Is charging" or "Battery state", which have to be switched on in the app) and a battery sensor. Devices at 100 % (a vacuum resting in its dock) and devices labelled `tablet_hide_entity` are left out.
 
@@ -328,26 +320,16 @@ The entity names in these examples depend on your devices.
 
 **On the tablet:**
 
-- Tapping a notice opens the dashboard.
 - **Swiping it away** hides it for the rest of the day; it shows again from midnight. A new issue of the same device shows at once.
 - **Never on the tablet:** Give a device or entity the label `tablet_hide_entity`. It still counts under "Wartung" in HA.
 - At most three notices show at once.
 
-## Detail views
+## Weather and calendar boards
 
-A tap on the overlay opens a view of the dashboard:
+A tap on the clock or the weather opens the weather board, a tap on the agenda the calendar board. Tabs at the top switch between them, the button at the bottom right goes back to the photos, and so does the timeout set in the settings. Both lie on a blurred copy of the current photo.
 
-| Tap on | View (default) |
-|---|---|
-| Clock / weather | `wetter` |
-| Agenda | `kalender` |
-| Warning | `warnungen` |
-| Running appliance | `geraete`, or the appliance's own `ansicht` |
-
-- **Set up in HA:** Add these views to the tablet's dashboard (Edit dashboard → Add view → URL path), e.g. a weather forecast card with hourly and daily forecast, a calendar card with initial view "List (7 days)", an entities card per appliance.
-- **Other paths:** Change them in the app's settings under Dashboard. Empty opens the main view.
-- **Own view per appliance:** Add `'ansicht': 'geschirrspueler'` to its entry in `laufend`.
-- The dashboard button and the idle timeout work as before: the button opens the main view.
+- **Weather:** clock, date, the weather now with today's high and low and the UV index; the course of the day for 24 hours in steps of 2 hours with a temperature curve and rain; the next 7 days with a range bar like Apple's weather. It needs a weather entity with hourly and daily forecasts (e.g. Met.no).
+- **Calendar:** Monday to Sunday with the calendar week, each day with its weather from the daily forecast, all-day events first, each calendar in its own colour. Swipe or the arrows go up to 8 weeks ahead, "Heute" back. Private mode hides the events.
 
 ## Calendar
 

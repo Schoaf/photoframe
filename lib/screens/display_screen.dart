@@ -14,18 +14,17 @@ import '../utils/tap_sequence.dart';
 import '../widgets/battery_badge.dart';
 import '../widgets/finished_alert.dart';
 import '../widgets/pin_dialog.dart';
-import 'dashboard/dashboard_screen.dart';
+import 'boards/boards_screen.dart';
 import 'menu_screen.dart';
 import 'photo_frame/photo_frame_screen.dart';
 
 /// Size of the invisible top-left corner that unlocks the menu.
 const _unlockCornerSize = 96.0;
 
-/// The kiosk's root: the photos are the resting state, the dashboard lies
-/// below them and keeps rendering (so it appears at once - the tablet is
-/// slow to redraw a hidden one) and gives way to the photos again when
-/// nobody touches it. Plus the hidden way into the menu. Back
-/// does nothing here.
+/// The kiosk's root: the photos are the resting state; the weather and
+/// calendar boards take their place on request and give way to them again
+/// when nobody touches them. Plus the hidden way into the menu. Back does
+/// nothing here.
 class DisplayScreen extends ConsumerStatefulWidget {
   const DisplayScreen({super.key});
 
@@ -98,7 +97,8 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen>
     );
     final display = ref.watch(displayProvider);
     final settings = ref.watch(settingsProvider);
-    final isDashboardShown = display.mode == DisplayMode.dashboard;
+    final isBoardShown =
+        display.mode == DisplayMode.dashboard && settings.hasHaInfo;
     return PopScope(
       canPop: false,
       child: Listener(
@@ -107,21 +107,16 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen>
           body: Stack(
             fit: StackFit.expand,
             children: [
-              if (settings.hasDashboard)
-                IgnorePointer(
-                  ignoring: !isDashboardShown,
-                  child: const DashboardScreen(),
-                ),
               if (settings.hasPhotos)
                 Offstage(
-                  offstage: isDashboardShown,
-                  // Opaque, so the dashboard doesn't show around the photos.
+                  offstage: isBoardShown,
                   child: const ColoredBox(
                     color: Colors.black,
                     child: PhotoFrameScreen(),
                   ),
                 ),
-              if (isDashboardShown && settings.hasPhotos)
+              if (isBoardShown) const BoardsScreen(),
+              if (isBoardShown && settings.hasPhotos)
                 Positioned(
                   right: 16,
                   bottom: 16,

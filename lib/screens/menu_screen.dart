@@ -143,9 +143,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   ),
                   ListTile(
                     leading: const Icon(Icons.dashboard),
-                    title: Text(l10n.showDashboard),
+                    title: Text(l10n.showBoards),
                     selected: mode == DisplayMode.dashboard,
-                    enabled: settings.hasDashboard,
+                    enabled: settings.hasHaInfo,
                     onTap: () => _show(DisplayMode.dashboard),
                   ),
                   const Divider(),

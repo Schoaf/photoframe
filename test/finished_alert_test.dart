@@ -120,7 +120,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      const HaOverlay(onOpenDashboard: null, isLifted: false),
+      const HaOverlay(onOpenBoard: null, isLifted: false),
       const HaSnapshot(charging: [ChargingDevice(name: 'Telefon', level: 73)]),
       const Settings(),
     );

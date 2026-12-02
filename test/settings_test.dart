@@ -23,7 +23,8 @@ void main() {
       slideSeconds: 30,
       isShuffled: false,
       startMode: DisplayMode.dashboard,
-      dashboardUrl: 'http://ha:8123/lovelace/0',
+      haUrl: 'http://ha:8123',
+      haToken: 'token',
       pin: '1234',
       languageCode: 'en',
     );
@@ -46,10 +47,21 @@ void main() {
   });
 
   test('needs a PIN and something to show before it is configured', () {
-    expect(const Settings(dashboardUrl: 'http://ha').isConfigured, isFalse);
+    expect(
+      const Settings(haUrl: 'http://ha', haToken: 'token').isConfigured,
+      isFalse,
+    );
     expect(const Settings(pin: '1234').isConfigured, isFalse);
     expect(
-      const Settings(dashboardUrl: 'http://ha', pin: '1234').isConfigured,
+      const Settings(haUrl: 'http://ha', pin: '1234').isConfigured,
+      isFalse,
+    );
+    expect(
+      const Settings(
+        haUrl: 'http://ha',
+        haToken: 'token',
+        pin: '1234',
+      ).isConfigured,
       isTrue,
     );
   });

@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// `dashboard`: the app's own weather and calendar boards - named after
+/// the Home Assistant dashboard they replace, which Home Assistant's
+/// automations still switch to by that name.
 enum DisplayMode { photos, dashboard }
 
 /// Everything configured in the settings screen. Passwords and the PIN are
@@ -19,7 +22,7 @@ class Settings {
     this.mqttUser = '',
     this.mqttPassword = '',
     this.deviceName = 'PhotoFrame',
-    this.dashboardUrl = '',
+    this.haUrl = '',
     this.haToken = '',
     this.weatherEntityId = 'weather.forecast_home',
     this.calendarEntityIds = const [],
@@ -27,10 +30,6 @@ class Settings {
     this.idleSeconds = 120,
     this.motionScreenOffMinutes = 0,
     this.motionDarkLevel = 12,
-    this.weatherView = 'wetter',
-    this.calendarView = 'kalender',
-    this.warningsView = 'warnungen',
-    this.devicesView = 'geraete',
     this.updateRepo = 'Schoaf/photoframe',
     this.githubToken = '',
     this.musicServer = '',
@@ -61,8 +60,9 @@ class Settings {
   /// Name of the device in Home Assistant.
   final String deviceName;
 
-  /// Full dashboard URL, e.g. `http://homeassistant.local:8123/lovelace/0`.
-  final String dashboardUrl;
+  /// Home Assistant's address, e.g. `http://homeassistant.local:8123` - a
+  /// path (from the dashboard it once was) is ignored.
+  final String haUrl;
 
   /// Long-lived token of a dedicated non-admin "Tablet" user - for the
   /// weather and warnings overlay.
@@ -75,7 +75,8 @@ class Settings {
   /// HA media players whose music shows on the photos.
   final List<String> mediaPlayerEntityIds;
 
-  /// Back from the dashboard to the photos after this long untouched.
+  /// Back from the weather and calendar to the photos after this long
+  /// untouched.
   final int idleSeconds;
 
   /// Screen off after this long without motion in front of the camera; 0
@@ -85,14 +86,6 @@ class Settings {
   /// Mean camera brightness (0-255) below which the room counts as dark
   /// and no motion counts.
   final int motionDarkLevel;
-
-  /// Dashboard views (paths) a tap on the weather, the agenda, a warning or
-  /// an appliance opens; empty for the main view. An appliance can name
-  /// its own view in the template (`ansicht`).
-  final String weatherView;
-  final String calendarView;
-  final String warningsView;
-  final String devicesView;
 
   /// GitHub repo (`owner/name`) whose releases carry app updates.
   final String updateRepo;
@@ -128,12 +121,11 @@ class Settings {
   final String? languageCode;
 
   bool get hasPhotos => synologyUrl.isNotEmpty && albumId != null;
-  bool get hasDashboard => dashboardUrl.isNotEmpty;
   bool get hasMqtt => mqttHost.isNotEmpty;
 
-  /// Home Assistant is reached at the dashboard URL's host.
-  bool get hasHaInfo => hasDashboard && haToken.isNotEmpty;
-  bool get isConfigured => (hasPhotos || hasDashboard) && pin.isNotEmpty;
+  /// Weather, calendar and hints from Home Assistant.
+  bool get hasHaInfo => haUrl.isNotEmpty && haToken.isNotEmpty;
+  bool get isConfigured => (hasPhotos || hasHaInfo) && pin.isNotEmpty;
 
   Settings copyWith({
     String? synologyUrl,
@@ -147,7 +139,7 @@ class Settings {
     String? mqttUser,
     String? mqttPassword,
     String? deviceName,
-    String? dashboardUrl,
+    String? haUrl,
     String? haToken,
     String? weatherEntityId,
     List<String>? calendarEntityIds,
@@ -155,10 +147,6 @@ class Settings {
     int? idleSeconds,
     int? motionScreenOffMinutes,
     int? motionDarkLevel,
-    String? weatherView,
-    String? calendarView,
-    String? warningsView,
-    String? devicesView,
     String? updateRepo,
     String? githubToken,
     String? musicServer,
@@ -183,7 +171,7 @@ class Settings {
     mqttUser: mqttUser ?? this.mqttUser,
     mqttPassword: mqttPassword ?? this.mqttPassword,
     deviceName: deviceName ?? this.deviceName,
-    dashboardUrl: dashboardUrl ?? this.dashboardUrl,
+    haUrl: haUrl ?? this.haUrl,
     haToken: haToken ?? this.haToken,
     weatherEntityId: weatherEntityId ?? this.weatherEntityId,
     calendarEntityIds: calendarEntityIds ?? this.calendarEntityIds,
@@ -192,10 +180,6 @@ class Settings {
     motionScreenOffMinutes:
         motionScreenOffMinutes ?? this.motionScreenOffMinutes,
     motionDarkLevel: motionDarkLevel ?? this.motionDarkLevel,
-    weatherView: weatherView ?? this.weatherView,
-    calendarView: calendarView ?? this.calendarView,
-    warningsView: warningsView ?? this.warningsView,
-    devicesView: devicesView ?? this.devicesView,
     updateRepo: updateRepo ?? this.updateRepo,
     githubToken: githubToken ?? this.githubToken,
     musicServer: musicServer ?? this.musicServer,
@@ -234,7 +218,7 @@ Future<Settings> loadSettings() async {
     mqttUser: prefs.getString('mqtt_user') ?? '',
     mqttPassword: secrets[_kMqttPassword] ?? '',
     deviceName: prefs.getString('device_name') ?? 'PhotoFrame',
-    dashboardUrl: prefs.getString('dashboard_url') ?? '',
+    haUrl: prefs.getString('dashboard_url') ?? '',
     haToken: secrets[_kHaToken] ?? '',
     weatherEntityId:
         prefs.getString('weather_entity_id') ?? 'weather.forecast_home',
@@ -244,10 +228,6 @@ Future<Settings> loadSettings() async {
     idleSeconds: prefs.getInt('idle_seconds') ?? 120,
     motionScreenOffMinutes: prefs.getInt('motion_screen_off_minutes') ?? 0,
     motionDarkLevel: prefs.getInt('motion_dark_level') ?? 12,
-    weatherView: prefs.getString('weather_view') ?? 'wetter',
-    calendarView: prefs.getString('calendar_view') ?? 'kalender',
-    warningsView: prefs.getString('warnings_view') ?? 'warnungen',
-    devicesView: prefs.getString('devices_view') ?? 'geraete',
     updateRepo: prefs.getString('update_repo') ?? 'Schoaf/photoframe',
     githubToken: secrets[_kGithubToken] ?? '',
     musicServer: prefs.getString('music_server') ?? '',
@@ -278,7 +258,7 @@ Future<void> saveSettings(Settings settings) async {
   await prefs.setInt('mqtt_port', settings.mqttPort);
   await prefs.setString('mqtt_user', settings.mqttUser);
   await prefs.setString('device_name', settings.deviceName);
-  await prefs.setString('dashboard_url', settings.dashboardUrl);
+  await prefs.setString('dashboard_url', settings.haUrl);
   await prefs.setString('weather_entity_id', settings.weatherEntityId);
   await prefs.setStringList('calendar_entity_ids', settings.calendarEntityIds);
   await prefs.setStringList(
@@ -291,10 +271,6 @@ Future<void> saveSettings(Settings settings) async {
     settings.motionScreenOffMinutes,
   );
   await prefs.setInt('motion_dark_level', settings.motionDarkLevel);
-  await prefs.setString('weather_view', settings.weatherView);
-  await prefs.setString('calendar_view', settings.calendarView);
-  await prefs.setString('warnings_view', settings.warningsView);
-  await prefs.setString('devices_view', settings.devicesView);
   await prefs.setString('update_repo', settings.updateRepo);
   await prefs.setString('music_server', settings.musicServer);
   await prefs.setString('audio_output', settings.audioOutput);

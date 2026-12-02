@@ -15,6 +15,7 @@ class CalendarEvent {
     required this.start,
     required this.end,
     required this.isAllDay,
+    this.calendarEntityId = '',
   });
 
   final String title;
@@ -24,9 +25,15 @@ class CalendarEvent {
   final DateTime end;
   final bool isAllDay;
 
+  /// The calendar it comes from - for its colour.
+  final String calendarEntityId;
+
   /// `{"summary", "start": {"dateTime"|"date"}, "end": {...}}` from
   /// `GET /api/calendars/<entity>`.
-  static CalendarEvent? fromJson(Map<String, dynamic> json) {
+  static CalendarEvent? fromJson(
+    Map<String, dynamic> json, {
+    String calendarEntityId = '',
+  }) {
     final start = json['start'] as Map<String, dynamic>? ?? const {};
     final end = json['end'] as Map<String, dynamic>? ?? const {};
     final isAllDay = start['date'] != null;
@@ -41,7 +48,15 @@ class CalendarEvent {
       start: startTime,
       end: endTime,
       isAllDay: isAllDay,
+      calendarEntityId: calendarEntityId,
     );
+  }
+
+  /// Takes up part of [day] (local midnight) - an event over several days
+  /// shows on each of them.
+  bool isOn(DateTime day) {
+    final next = DateTime(day.year, day.month, day.day + 1);
+    return start.isBefore(next) && end.isAfter(day);
   }
 }
 
@@ -88,6 +103,42 @@ List<AgendaDay> buildAgenda(List<CalendarEvent> events, DateTime now) {
   return days;
 }
 
+/// Monday of [date]'s week, at midnight.
+DateTime weekStart(DateTime date) =>
+    DateTime(date.year, date.month, date.day - (date.weekday - 1));
+
+/// The seven days from [monday] on, each with its events: all-day first,
+/// then by start.
+List<List<CalendarEvent>> buildWeek(
+  List<CalendarEvent> events,
+  DateTime monday,
+) => [
+  for (var i = 0; i < 7; i++)
+    [
+      for (final event in events)
+        if (event.isOn(_day(monday, i))) event,
+    ]..sort((a, b) {
+      if (a.isAllDay != b.isAllDay) return a.isAllDay ? -1 : 1;
+      return a.start.compareTo(b.start);
+    }),
+];
+
+DateTime _day(DateTime monday, int offset) =>
+    DateTime(monday.year, monday.month, monday.day + offset);
+
+/// ISO 8601 week number of [date].
+int isoWeek(DateTime date) {
+  // The week's Thursday decides the year it belongs to. UTC: no daylight
+  // saving hour in the difference.
+  final thursday = DateTime.utc(
+    date.year,
+    date.month,
+    date.day + 4 - date.weekday,
+  );
+  final dayOfYear = thursday.difference(DateTime.utc(thursday.year)).inDays;
+  return dayOfYear ~/ 7 + 1;
+}
+
 /// Reads calendars via HA's REST API - works with a non-admin token.
 class HaCalendarClient {
   HaCalendarClient({required String baseUrl, required String token, Dio? dio})
@@ -131,7 +182,7 @@ class HaCalendarClient {
     );
     return [
       for (final entry in response.data!.cast<Map<String, dynamic>>())
-        ?CalendarEvent.fromJson(entry),
+        ?CalendarEvent.fromJson(entry, calendarEntityId: entityId),
     ];
   }
 }

@@ -6,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/kiosk.dart';
 import 'settings.dart';
 
+/// The boards that stand in for Home Assistant's dashboard.
+enum InfoBoard { weather, calendar }
+
 /// What the tablet shows right now - changed by the menu and by Home
 /// Assistant (MQTT) alike.
 class DisplayState {
@@ -22,8 +25,7 @@ class DisplayState {
     this.nextPhotoRequests = 0,
     this.reloadRequests = 0,
     this.speechTestRequests = 0,
-    this.dashboardView,
-    this.viewRequests = 0,
+    this.board = InfoBoard.weather,
   });
 
   final DisplayMode mode;
@@ -53,15 +55,14 @@ class DisplayState {
   /// "Kiosk beenden": the app runs behind the others until it's opened again.
   final bool isKioskEnded;
 
-  /// Bumped per "next photo" / "reload" / "test announcement" command; screens react to changes.
+  /// Bumped per "next photo" / "reload" / "test announcement" command;
+  /// screens react to changes - "reload" reads the calendar again.
   final int nextPhotoRequests;
   final int reloadRequests;
   final int speechTestRequests;
 
-  /// Dashboard view to show (e.g. `wetter`), null for the main view; the
-  /// dashboard switches to it whenever [viewRequests] changes.
-  final String? dashboardView;
-  final int viewRequests;
+  /// The board shown in [DisplayMode.dashboard].
+  final InfoBoard board;
 
   DisplayState copyWith({
     DisplayMode? mode,
@@ -76,8 +77,7 @@ class DisplayState {
     int? nextPhotoRequests,
     int? reloadRequests,
     int? speechTestRequests,
-    String? Function()? dashboardView,
-    int? viewRequests,
+    InfoBoard? board,
   }) => DisplayState(
     mode: mode ?? this.mode,
     isScreenOn: isScreenOn ?? this.isScreenOn,
@@ -91,8 +91,7 @@ class DisplayState {
     nextPhotoRequests: nextPhotoRequests ?? this.nextPhotoRequests,
     reloadRequests: reloadRequests ?? this.reloadRequests,
     speechTestRequests: speechTestRequests ?? this.speechTestRequests,
-    dashboardView: dashboardView != null ? dashboardView() : this.dashboardView,
-    viewRequests: viewRequests ?? this.viewRequests,
+    board: board ?? this.board,
   );
 }
 
@@ -135,12 +134,10 @@ class DisplayNotifier extends Notifier<DisplayState> {
     mode: _availableMode(ref.read(settingsProvider), mode),
   );
 
-  /// Shows the dashboard at [view] (a view path like `wetter`), or at its
-  /// main view.
-  void openDashboard([String? view]) => state = state.copyWith(
+  /// Shows [board] in place of the photos.
+  void openBoard(InfoBoard board) => state = state.copyWith(
     mode: _availableMode(ref.read(settingsProvider), DisplayMode.dashboard),
-    dashboardView: () => view == null || view.isEmpty ? null : view,
-    viewRequests: state.viewRequests + 1,
+    board: board,
   );
 
   Future<void> setScreenOn(bool isOn) async {
@@ -246,10 +243,9 @@ class DisplayNotifier extends Notifier<DisplayState> {
   /// Falls back to the other mode when the wanted one isn't configured.
   static DisplayMode _availableMode(Settings settings, DisplayMode wanted) =>
       switch (wanted) {
-        DisplayMode.photos when !settings.hasPhotos && settings.hasDashboard =>
+        DisplayMode.photos when !settings.hasPhotos && settings.hasHaInfo =>
           DisplayMode.dashboard,
-        DisplayMode.dashboard
-            when !settings.hasDashboard && settings.hasPhotos =>
+        DisplayMode.dashboard when !settings.hasHaInfo && settings.hasPhotos =>
           DisplayMode.photos,
         _ => wanted,
       };

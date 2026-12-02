@@ -51,25 +51,52 @@ void main() {
     expect(parseWeather(const HaEntity('unavailable', {})), isNull);
   });
 
-  test("picks tomorrow's daily forecast", () {
-    final now = DateTime(2026, 11, 1, 14);
-    final tomorrow = parseTomorrow([
+  test('keeps the daily forecast from today on', () {
+    final now = DateTime(2026, 11, 2, 14);
+    final days = parseDays([
       {
         'datetime': DateTime(2026, 11, 1, 12).toUtc().toIso8601String(),
         'condition': 'cloudy',
-        'temperature': 10,
       },
       {
         'datetime': DateTime(2026, 11, 2, 12).toUtc().toIso8601String(),
+        'condition': 'rainy',
+        'temperature': 9,
+        'templow': 3,
+        'precipitation': 4.2,
+      },
+      {
+        'datetime': DateTime(2026, 11, 3, 12).toUtc().toIso8601String(),
         'condition': 'sunny',
         'temperature': 15,
         'templow': 4,
       },
-    ], now)!;
-    expect(tomorrow.condition, 'sunny');
-    expect(tomorrow.high, 15);
-    expect(tomorrow.low, 4);
-    expect(parseTomorrow(null, now), isNull);
+      {'datetime': 'no date', 'condition': 'sunny'},
+    ], now);
+    expect(days.map((day) => day.condition), ['rainy', 'sunny']);
+    expect(days.first.date, DateTime(2026, 11, 2));
+    expect(days.first.precipitation, 4.2);
+    final snapshot = HaSnapshot(days: days);
+    expect(snapshot.dayOf(DateTime(2026, 11, 3, 20))?.high, 15);
+    expect(snapshot.dayOf(DateTime(2026, 11, 3, 20))?.low, 4);
+    expect(snapshot.dayOf(DateTime(2026, 11, 9)), isNull);
+    expect(parseDays(null, now), isEmpty);
+  });
+
+  test('keeps the hourly forecast from the current hour on', () {
+    final now = DateTime(2026, 11, 2, 14, 40);
+    final hours = parseHours([
+      for (var hour = 13; hour < 17; hour++)
+        {
+          'datetime': DateTime(2026, 11, 2, hour).toUtc().toIso8601String(),
+          'condition': 'cloudy',
+          'temperature': hour - 5,
+          'precipitation': 0.3,
+        },
+    ], now);
+    expect(hours.map((hour) => hour.time.hour), [14, 15, 16]);
+    expect(hours.first.temperature, 9);
+    expect(hours.first.precipitation, 0.3);
   });
 
   test('reads the warnings list of the template sensor', () {
@@ -191,7 +218,6 @@ void main() {
                   .toUtc()
                   .toIso8601String(),
               'fortschritt': '58',
-              'ansicht': 'waschmaschine',
               'eigenschaften': [
                 {'name': 'Programm', 'wert': 'Baumwolle', 'einheit': null},
                 {'name': 'Temperatur', 'wert': '40', 'einheit': '°C'},
@@ -209,8 +235,6 @@ void main() {
       ]);
       expect(running.first.remaining(now), const Duration(minutes: 42));
       expect(running.first.fraction(now), closeTo(0.58, 0.001));
-      expect(running.first.view, 'waschmaschine');
-      expect(running.last.view, isNull);
       expect(running.first.properties.map((property) => property.name), [
         'Programm',
         'Temperatur',

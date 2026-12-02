@@ -13,7 +13,7 @@ class HaInfoNotifier extends Notifier<HaSnapshot> {
     ref.watch(
       settingsProvider.select(
         (settings) => (
-          settings.dashboardUrl,
+          settings.haUrl,
           settings.haToken,
           settings.weatherEntityId,
           settings.mediaPlayerEntityIds,
@@ -23,7 +23,7 @@ class HaInfoNotifier extends Notifier<HaSnapshot> {
     final settings = ref.read(settingsProvider);
     if (!settings.hasHaInfo) return const HaSnapshot();
     final client = HaClient(
-      baseUrl: settings.dashboardUrl,
+      baseUrl: settings.haUrl,
       token: settings.haToken,
       weatherEntityId: settings.weatherEntityId.trim(),
       playerEntityIds: settings.mediaPlayerEntityIds,

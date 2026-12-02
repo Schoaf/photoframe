@@ -50,7 +50,7 @@ Future<void> _pumpOverlay(
         locale: Locale('de'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: HaOverlay(onOpenDashboard: null, isLifted: false),
+        home: HaOverlay(onOpenBoard: null, isLifted: false),
       ),
     ),
   );

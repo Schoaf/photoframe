@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/ha_calendar.dart';
+import 'display_state.dart';
 import 'settings.dart';
 
 const _refreshInterval = Duration(minutes: 5);
@@ -29,11 +30,8 @@ class CalendarNotifier extends Notifier<CalendarState> {
   CalendarState build() {
     ref.watch(
       settingsProvider.select(
-        (settings) => (
-          settings.dashboardUrl,
-          settings.haToken,
-          settings.calendarEntityIds,
-        ),
+        (settings) =>
+            (settings.haUrl, settings.haToken, settings.calendarEntityIds),
       ),
     );
     final settings = ref.read(settingsProvider);
@@ -41,7 +39,7 @@ class CalendarNotifier extends Notifier<CalendarState> {
       return const CalendarState();
     }
     final client = HaCalendarClient(
-      baseUrl: settings.dashboardUrl,
+      baseUrl: settings.haUrl,
       token: settings.haToken,
     );
     Future<void> load() async {
@@ -73,3 +71,31 @@ class CalendarNotifier extends Notifier<CalendarState> {
 final calendarProvider = NotifierProvider<CalendarNotifier, CalendarState>(
   CalendarNotifier.new,
 );
+
+/// The events of the week from [monday] on, for the calendar board. Read
+/// again every few minutes while shown, and on "reload" from Home
+/// Assistant.
+final weekEventsProvider = FutureProvider.autoDispose
+    .family<List<CalendarEvent>, DateTime>((ref, monday) async {
+      ref.watch(displayProvider.select((display) => display.reloadRequests));
+      final settings = ref.watch(
+        settingsProvider.select(
+          (settings) => (
+            url: settings.haUrl,
+            token: settings.haToken,
+            calendars: settings.calendarEntityIds,
+          ),
+        ),
+      );
+      final timer = Timer(_refreshInterval, ref.invalidateSelf);
+      ref.onDispose(timer.cancel);
+      final client = HaCalendarClient(
+        baseUrl: settings.url,
+        token: settings.token,
+      );
+      final end = DateTime(monday.year, monday.month, monday.day + 7);
+      return [
+        for (final entityId in settings.calendars)
+          ...await client.events(entityId, monday, end),
+      ];
+    });

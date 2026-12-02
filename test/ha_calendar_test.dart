@@ -63,4 +63,62 @@ void main() {
     expect(agenda[0].events, hasLength(5));
     expect(agenda[1].events, hasLength(1));
   });
+
+  group('week', () {
+    test('starts on Monday', () {
+      expect(weekStart(DateTime(2026, 11, 1, 14)), DateTime(2026, 10, 26));
+      expect(weekStart(DateTime(2026, 11, 2)), DateTime(2026, 11, 2));
+      expect(weekStart(DateTime(2026, 11, 8, 23)), DateTime(2026, 11, 2));
+    });
+
+    test('numbers weeks after ISO 8601', () {
+      expect(isoWeek(DateTime(2026, 12, 2)), 49);
+      // 1 January 2027 is a Friday - it still belongs to 2026's week 53.
+      expect(isoWeek(DateTime(2027, 1, 1)), 53);
+      expect(isoWeek(DateTime(2027, 1, 4)), 1);
+      // Past the switch to summer time.
+      expect(isoWeek(DateTime(2026, 4, 2)), 14);
+    });
+
+    test('puts each event on its days, all-day first', () {
+      final monday = DateTime(2026, 11, 2);
+      final trip = CalendarEvent(
+        title: 'Urlaub',
+        start: DateTime(2026, 11, 4),
+        end: DateTime(2026, 11, 7),
+        isAllDay: true,
+      );
+      final night = CalendarEvent(
+        title: 'Nachtdienst',
+        start: DateTime(2026, 11, 5, 22),
+        end: DateTime(2026, 11, 6, 6),
+        isAllDay: false,
+      );
+      final week = buildWeek([
+        at('Zahnarzt', 4, 15),
+        trip,
+        at('Turnen', 4, 9),
+        night,
+        allDay('Müll', 8),
+        allDay('Nächste Woche', 9),
+      ], monday);
+      expect(week, hasLength(7));
+      List<String> titles(int day) => [for (final e in week[day]) e.title];
+      expect(titles(0), isEmpty);
+      expect(titles(2), ['Urlaub', 'Turnen', 'Zahnarzt']);
+      expect(titles(3), ['Urlaub', 'Nachtdienst']);
+      expect(titles(4), ['Urlaub', 'Nachtdienst']);
+      expect(titles(5), isEmpty);
+      expect(titles(6), ['Müll']);
+    });
+
+    test('remembers the calendar of an event', () {
+      final event = CalendarEvent.fromJson({
+        'summary': 'Feiertag',
+        'start': {'date': '2026-12-08'},
+        'end': {'date': '2026-12-09'},
+      }, calendarEntityId: 'calendar.feiertage')!;
+      expect(event.calendarEntityId, 'calendar.feiertage');
+    });
+  });
 }

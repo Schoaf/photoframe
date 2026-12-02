@@ -200,11 +200,11 @@ abstract class AppLocalizations {
   /// **'Fotos anzeigen'**
   String get showPhotos;
 
-  /// No description provided for @showDashboard.
+  /// No description provided for @showBoards.
   ///
   /// In de, this message translates to:
-  /// **'Dashboard anzeigen'**
-  String get showDashboard;
+  /// **'Wetter und Kalender'**
+  String get showBoards;
 
   /// No description provided for @endKiosk.
   ///
@@ -284,11 +284,11 @@ abstract class AppLocalizations {
   /// **'Fotos'**
   String get modePhotos;
 
-  /// No description provided for @modeDashboard.
+  /// No description provided for @modeBoards.
   ///
   /// In de, this message translates to:
-  /// **'Dashboard'**
-  String get modeDashboard;
+  /// **'Wetter und Kalender'**
+  String get modeBoards;
 
   /// No description provided for @pin.
   ///
@@ -362,23 +362,11 @@ abstract class AppLocalizations {
   /// **'Zufällige Reihenfolge'**
   String get shuffle;
 
-  /// No description provided for @sectionDashboard.
+  /// No description provided for @haUrl.
   ///
   /// In de, this message translates to:
-  /// **'Home Assistant Dashboard'**
-  String get sectionDashboard;
-
-  /// No description provided for @dashboardUrl.
-  ///
-  /// In de, this message translates to:
-  /// **'Dashboard-Adresse'**
-  String get dashboardUrl;
-
-  /// No description provided for @dashboardHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Kopf- und Seitenleiste blendet das HACS-Plugin „kiosk-mode“ aus. Beim ersten Öffnen im Dashboard anmelden und „Angemeldet bleiben“ wählen.'**
-  String get dashboardHint;
+  /// **'Home-Assistant-Adresse'**
+  String get haUrl;
 
   /// No description provided for @sectionMqtt.
   ///
@@ -431,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionHaInfo.
   ///
   /// In de, this message translates to:
-  /// **'Wetter und Hinweise aus Home Assistant'**
+  /// **'Home Assistant'**
   String get sectionHaInfo;
 
   /// No description provided for @haToken.
@@ -449,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @haInfoHint.
   ///
   /// In de, this message translates to:
-  /// **'Einen eigenen HA-Benutzer „Tablet“ ohne Administrator-Rechte anlegen, dort unter Profil → Sicherheit ein langlebiges Token erstellen und mit diesem Benutzer auch im Dashboard anmelden. Hinweise kommen aus dem Sensor sensor.tablet_warnungen (siehe README).'**
+  /// **'Einen eigenen HA-Benutzer „Tablet“ ohne Administrator-Rechte anlegen und dort unter Profil → Sicherheit ein langlebiges Token erstellen. Hinweise kommen aus dem Sensor sensor.tablet_warnungen (siehe README).'**
   String get haInfoHint;
 
   /// No description provided for @synologyWrongPassword.
@@ -680,36 +668,6 @@ abstract class AppLocalizations {
   /// **'Nächstes Lied'**
   String get nextTrack;
 
-  /// No description provided for @weatherView.
-  ///
-  /// In de, this message translates to:
-  /// **'Ansicht Wetter'**
-  String get weatherView;
-
-  /// No description provided for @calendarView.
-  ///
-  /// In de, this message translates to:
-  /// **'Ansicht Kalender'**
-  String get calendarView;
-
-  /// No description provided for @warningsView.
-  ///
-  /// In de, this message translates to:
-  /// **'Ansicht Warnungen'**
-  String get warningsView;
-
-  /// No description provided for @devicesView.
-  ///
-  /// In de, this message translates to:
-  /// **'Ansicht Geräte'**
-  String get devicesView;
-
-  /// No description provided for @dashboardViewsHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Diese Dashboard-Ansicht (URL-Pfad der Ansicht in HA) öffnet sich beim Antippen von Wetter, Kalender, Warnung bzw. laufendem Gerät. Leer = Hauptansicht. Ein Gerät kann im Template mit „ansicht“ eine eigene Ansicht haben.'**
-  String get dashboardViewsHint;
-
   /// No description provided for @motionScreenOff.
   ///
   /// In de, this message translates to:
@@ -889,6 +847,84 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Erscheint in Music Assistant als: {name}'**
   String musicPlayerName(String name);
+
+  /// No description provided for @boardWeather.
+  ///
+  /// In de, this message translates to:
+  /// **'Wetter'**
+  String get boardWeather;
+
+  /// No description provided for @boardCalendar.
+  ///
+  /// In de, this message translates to:
+  /// **'Kalender'**
+  String get boardCalendar;
+
+  /// No description provided for @hourlyForecast.
+  ///
+  /// In de, this message translates to:
+  /// **'Tagesverlauf'**
+  String get hourlyForecast;
+
+  /// No description provided for @dailyForecast.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Tage'**
+  String get dailyForecast;
+
+  /// No description provided for @now.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt'**
+  String get now;
+
+  /// No description provided for @highLow.
+  ///
+  /// In de, this message translates to:
+  /// **'H: {high}  T: {low}'**
+  String highLow(String high, String low);
+
+  /// No description provided for @uvIndex.
+  ///
+  /// In de, this message translates to:
+  /// **'UV-Index {value}'**
+  String uvIndex(String value);
+
+  /// No description provided for @weatherUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Wetter aus Home Assistant'**
+  String get weatherUnavailable;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'KW {week}'**
+  String calendarWeek(int week);
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorige Woche'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Woche'**
+  String get nextWeek;
+
+  /// No description provided for @calendarPrivate.
+  ///
+  /// In de, this message translates to:
+  /// **'Privatmodus – Termine ausgeblendet'**
+  String get calendarPrivate;
+
+  /// No description provided for @weatherCondition.
+  ///
+  /// In de, this message translates to:
+  /// **'{condition, select, clear_night{Klar} cloudy{Bewölkt} exceptional{Unwetter} fog{Nebel} hail{Hagel} lightning{Gewitter} lightning_rainy{Gewitter und Regen} partlycloudy{Teils bewölkt} pouring{Starkregen} rainy{Regen} snowy{Schnee} snowy_rainy{Schneeregen} sunny{Sonnig} windy{Windig} windy_variant{Windig und bewölkt} other{–}}'**
+  String weatherCondition(String condition);
 }
 
 class _AppLocalizationsDelegate

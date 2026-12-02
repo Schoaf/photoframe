@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showPhotos => 'Show photos';
 
   @override
-  String get showDashboard => 'Show dashboard';
+  String get showBoards => 'Weather and calendar';
 
   @override
   String get endKiosk => 'End kiosk';
@@ -118,7 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modePhotos => 'Photos';
 
   @override
-  String get modeDashboard => 'Dashboard';
+  String get modeBoards => 'Weather and calendar';
 
   @override
   String get pin => 'Menu PIN (4–8 digits)';
@@ -163,14 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shuffle => 'Shuffle';
 
   @override
-  String get sectionDashboard => 'Home Assistant dashboard';
-
-  @override
-  String get dashboardUrl => 'Dashboard address';
-
-  @override
-  String get dashboardHint =>
-      'The HACS plugin \"kiosk-mode\" hides the header and sidebar. Sign in to the dashboard the first time it opens and choose \"Keep me logged in\".';
+  String get haUrl => 'Home Assistant address';
 
   @override
   String get sectionMqtt => 'Home Assistant control (MQTT)';
@@ -200,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sectionHaInfo => 'Weather and notices from Home Assistant';
+  String get sectionHaInfo => 'Home Assistant';
 
   @override
   String get haToken => 'Long-lived Home Assistant token of the tablet user';
@@ -210,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get haInfoHint =>
-      'Create a separate HA user \"Tablet\" without admin rights, create a long-lived token under Profile → Security, and sign in to the dashboard with this user too. Notices come from the sensor sensor.tablet_warnungen (see README).';
+      'Create a separate HA user \"Tablet\" without admin rights and create a long-lived token under Profile → Security. Notices come from the sensor sensor.tablet_warnungen (see README).';
 
   @override
   String get synologyWrongPassword => 'Wrong user or password.';
@@ -350,22 +343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextTrack => 'Next track';
 
   @override
-  String get weatherView => 'Weather view';
-
-  @override
-  String get calendarView => 'Calendar view';
-
-  @override
-  String get warningsView => 'Warnings view';
-
-  @override
-  String get devicesView => 'Appliances view';
-
-  @override
-  String get dashboardViewsHint =>
-      'This dashboard view (the view\'s URL path in HA) opens when you tap the weather, the agenda, a warning or a running appliance. Empty = main view. An appliance can name its own view in the template with \"ansicht\".';
-
-  @override
   String motionScreenOff(int minutes) {
     return 'Screen off without motion after: $minutes min';
   }
@@ -474,5 +451,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String musicPlayerName(String name) {
     return 'Shows up in Music Assistant as: $name';
+  }
+
+  @override
+  String get boardWeather => 'Weather';
+
+  @override
+  String get boardCalendar => 'Calendar';
+
+  @override
+  String get hourlyForecast => 'Today\'s course';
+
+  @override
+  String get dailyForecast => 'Next days';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String highLow(String high, String low) {
+    return 'H: $high  L: $low';
+  }
+
+  @override
+  String uvIndex(String value) {
+    return 'UV index $value';
+  }
+
+  @override
+  String get weatherUnavailable => 'No weather from Home Assistant';
+
+  @override
+  String calendarWeek(int week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get calendarPrivate => 'Private mode - events hidden';
+
+  @override
+  String weatherCondition(String condition) {
+    String _temp0 = intl.Intl.selectLogic(condition, {
+      'clear_night': 'Clear',
+      'cloudy': 'Cloudy',
+      'exceptional': 'Severe weather',
+      'fog': 'Fog',
+      'hail': 'Hail',
+      'lightning': 'Thunderstorm',
+      'lightning_rainy': 'Thunderstorm and rain',
+      'partlycloudy': 'Partly cloudy',
+      'pouring': 'Heavy rain',
+      'rainy': 'Rain',
+      'snowy': 'Snow',
+      'snowy_rainy': 'Sleet',
+      'sunny': 'Sunny',
+      'windy': 'Windy',
+      'windy_variant': 'Windy and cloudy',
+      'other': '-',
+    });
+    return '$_temp0';
   }
 }

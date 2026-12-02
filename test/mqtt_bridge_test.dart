@@ -41,7 +41,8 @@ void main() {
             const Settings(
               synologyUrl: 'http://nas',
               albumId: 1,
-              dashboardUrl: 'http://ha',
+              haUrl: 'http://ha',
+              haToken: 'token',
             ),
           ),
         ),

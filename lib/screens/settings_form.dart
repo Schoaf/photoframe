@@ -20,7 +20,6 @@ const _defaultAlbumNames = {'fotoframe', 'fotorahmen', 'photo frame'};
 enum SettingsSection {
   general(Icons.tune),
   photos(Icons.photo_library),
-  dashboard(Icons.dashboard),
   haInfo(Icons.wb_sunny_outlined),
   mqtt(Icons.hub),
   music(Icons.speaker),
@@ -33,7 +32,6 @@ enum SettingsSection {
   String title(AppLocalizations l10n) => switch (this) {
     general => l10n.sectionGeneral,
     photos => l10n.sectionPhotos,
-    dashboard => l10n.sectionDashboard,
     haInfo => l10n.sectionHaInfo,
     mqtt => l10n.sectionMqtt,
     music => l10n.sectionMusic,
@@ -99,13 +97,9 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       'synologyPassword': TextEditingController(
         text: _settings.synologyPassword,
       ),
-      'dashboardUrl': TextEditingController(text: _settings.dashboardUrl),
+      'haUrl': TextEditingController(text: _settings.haUrl),
       'haToken': TextEditingController(text: _settings.haToken),
       'weatherEntityId': TextEditingController(text: _settings.weatherEntityId),
-      'weatherView': TextEditingController(text: _settings.weatherView),
-      'calendarView': TextEditingController(text: _settings.calendarView),
-      'warningsView': TextEditingController(text: _settings.warningsView),
-      'devicesView': TextEditingController(text: _settings.devicesView),
       'mqttHost': TextEditingController(text: _settings.mqttHost),
       'updateRepo': TextEditingController(text: _settings.updateRepo),
       'githubToken': TextEditingController(text: _settings.githubToken),
@@ -182,7 +176,7 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
     final l10n = AppLocalizations.of(context);
     try {
       final calendars = await HaCalendarClient(
-        baseUrl: _value('dashboardUrl'),
+        baseUrl: _value('haUrl'),
         token: _value('haToken'),
       ).listCalendars();
       if (!mounted) return;
@@ -205,7 +199,7 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
     final l10n = AppLocalizations.of(context);
     try {
       final players = await listMediaPlayers(
-        baseUrl: _value('dashboardUrl'),
+        baseUrl: _value('haUrl'),
         token: _value('haToken'),
       );
       if (!mounted) return;
@@ -261,13 +255,9 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
       synologyUrl: _value('synologyUrl'),
       synologyUser: _value('synologyUser'),
       synologyPassword: _text['synologyPassword']!.text,
-      dashboardUrl: _value('dashboardUrl'),
+      haUrl: _value('haUrl'),
       haToken: _value('haToken'),
       weatherEntityId: _value('weatherEntityId'),
-      weatherView: _value('weatherView'),
-      calendarView: _value('calendarView'),
-      warningsView: _value('warningsView'),
-      devicesView: _value('devicesView'),
       mqttHost: _value('mqttHost'),
       updateRepo: _value('updateRepo'),
       githubToken: _value('githubToken'),
@@ -402,7 +392,7 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
                 ),
                 ButtonSegment(
                   value: DisplayMode.dashboard,
-                  label: Text(l10n.modeDashboard),
+                  label: Text(l10n.modeBoards),
                   icon: const Icon(Icons.dashboard),
                 ),
               ],
@@ -552,25 +542,30 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
               setState(() => _settings = _settings.copyWith(isShuffled: value)),
         ),
       ],
-      SettingsSection.dashboard => [
+      SettingsSection.haInfo => [
         field(
-          'dashboardUrl',
-          l10n.dashboardUrl,
-          hint: 'http://homeassistant.local:8123/lovelace/0',
+          'haUrl',
+          l10n.haUrl,
+          hint: 'http://homeassistant.local:8123',
           keyboardType: TextInputType.url,
         ),
-        Text(l10n.dashboardHint, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 16),
-        pair(
-          field('weatherView', l10n.weatherView),
-          field('calendarView', l10n.calendarView),
+        field(
+          'haToken',
+          l10n.haToken,
+          isSecret: true,
+          // Far too long to type on the tablet - HA shows it as QR code.
+          suffix: IconButton(
+            iconSize: 32,
+            tooltip: l10n.scanQr,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => _scanInto('haToken'),
+          ),
         ),
-        pair(
-          field('warningsView', l10n.warningsView),
-          field('devicesView', l10n.devicesView),
+        field(
+          'weatherEntityId',
+          l10n.weatherEntity,
+          hint: 'weather.forecast_home',
         ),
-        Text(l10n.dashboardViewsHint, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 16),
         Row(
           children: [
             Text(l10n.idleSeconds(_settings.idleSeconds)),
@@ -589,25 +584,6 @@ class _SettingsFormState extends ConsumerState<SettingsForm> {
               ),
             ),
           ],
-        ),
-      ],
-      SettingsSection.haInfo => [
-        field(
-          'haToken',
-          l10n.haToken,
-          isSecret: true,
-          // Far too long to type on the tablet - HA shows it as QR code.
-          suffix: IconButton(
-            iconSize: 32,
-            tooltip: l10n.scanQr,
-            icon: const Icon(Icons.qr_code_scanner),
-            onPressed: () => _scanInto('haToken'),
-          ),
-        ),
-        field(
-          'weatherEntityId',
-          l10n.weatherEntity,
-          hint: 'weather.forecast_home',
         ),
         Wrap(
           spacing: 12,

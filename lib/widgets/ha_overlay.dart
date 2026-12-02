@@ -23,18 +23,17 @@ const _textShadows = [
 ];
 
 /// Agenda (top left), clock + weather (top right), warnings (bottom
-/// centre) and running appliances (bottom right) over the photos. A tap
-/// opens the matching dashboard view via [onOpenDashboard]. A tap on either opens the dashboard via [onOpenDashboard].
+/// centre) and running appliances (bottom right) over the photos. A tap on
+/// the agenda or the weather opens its board via [onOpenBoard].
 class HaOverlay extends ConsumerStatefulWidget {
   const HaOverlay({
     super.key,
-    required this.onOpenDashboard,
+    required this.onOpenBoard,
     required this.isLifted,
   });
 
-  /// Gets the view path (null: main view); null when no dashboard is
-  /// configured.
-  final void Function(String? view)? onOpenDashboard;
+  /// null when Home Assistant isn't set up.
+  final void Function(InfoBoard board)? onOpenBoard;
 
   /// The photo controls are visible - the warnings move up above them.
   final bool isLifted;
@@ -85,13 +84,13 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
     final agenda = buildAgenda(calendar.events, _now);
     final charging = _dismissedCharging.visible(info.charging);
     final bottom = widget.isLifted ? 112.0 : 32.0;
-    final settings = ref.watch(settingsProvider);
     final isChildLocked = ref.watch(
       displayProvider.select((display) => display.isChildLocked),
     );
     // Under child lock taps fall through to the photo frame's lock.
-    final open = isChildLocked ? null : widget.onOpenDashboard;
-    VoidCallback? opener(String view) => open == null ? null : () => open(view);
+    final open = isChildLocked ? null : widget.onOpenBoard;
+    VoidCallback? opener(InfoBoard board) =>
+        open == null ? null : () => open(board);
     return Stack(
       children: [
         if (agenda.isNotEmpty)
@@ -99,7 +98,7 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
             top: 24 - _tapMargin,
             left: 32 - _tapMargin,
             child: _TapArea(
-              onTap: opener(settings.calendarView),
+              onTap: opener(InfoBoard.calendar),
               child: _AgendaPanel(days: agenda),
             ),
           )
@@ -108,7 +107,7 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
             top: 24 - _tapMargin,
             left: 32 - _tapMargin,
             child: _TapArea(
-              onTap: opener(settings.calendarView),
+              onTap: opener(InfoBoard.calendar),
               child: _AgendaNote(status: calendar.status),
             ),
           ),
@@ -116,7 +115,7 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
           top: 24 - _tapMargin,
           right: 32 - _tapMargin,
           child: _TapArea(
-            onTap: opener(settings.weatherView),
+            onTap: opener(InfoBoard.weather),
             child: _InfoPanel(now: _now, info: info),
           ),
         ),
@@ -166,10 +165,7 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
                       onDismissed: (_) => setState(
                         () => _dismissed.dismiss(warning.id, DateTime.now()),
                       ),
-                      child: _WarningBanner(
-                        warning: warning,
-                        onTap: opener(settings.warningsView),
-                      ),
+                      child: _WarningBanner(warning: warning),
                     ),
                 ],
               ),
@@ -184,12 +180,11 @@ class _HaOverlayState extends ConsumerState<HaOverlay> {
             devices: info.running,
             onOpen: (device) => switch (device) {
               _ when isChildLocked => null,
-              RunningDevice(:final view?) => opener(view),
               RunningDevice(properties: [_, ...]) => () => showDeviceCard(
                 context,
                 device.name,
               ),
-              _ => opener(settings.devicesView),
+              _ => null,
             },
           ),
         ),
@@ -334,7 +329,7 @@ class _InfoPanel extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     const style = TextStyle(color: Colors.white, shadows: _textShadows);
     final weather = info.weather;
-    final tomorrow = info.tomorrow;
+    final tomorrow = info.dayOf(DateTime(now.year, now.month, now.day + 1));
     String degrees(num? value) => value == null ? '–' : '${value.round()}°';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -777,7 +772,7 @@ class _NowPlayingTileState extends ConsumerState<_NowPlayingTile> {
     final remaining = music.remaining(now);
     final fraction = music.fraction(now);
     final picture = music.pictureUrl;
-    final baseUrl = ref.watch(settingsProvider.select((s) => s.dashboardUrl));
+    final baseUrl = ref.watch(settingsProvider.select((s) => s.haUrl));
     const icon = Icon(Icons.music_note, size: 36, color: Colors.white70);
     Widget button(IconData iconData, String tooltip, String service) =>
         IconButton(
@@ -896,54 +891,46 @@ class _NowPlayingTileState extends ConsumerState<_NowPlayingTile> {
 }
 
 class _WarningBanner extends StatelessWidget {
-  const _WarningBanner({required this.warning, required this.onTap});
+  const _WarningBanner({required this.warning});
 
   final HaWarning warning;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(
     color: const Color(0xE6FFB300),
     borderRadius: BorderRadius.circular(32),
     elevation: 4,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(32),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            Icon(warningIcon(warning.icon), size: 32, color: Colors.black87),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    warning.name,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: warning.details.isEmpty
-                          ? FontWeight.w500
-                          : FontWeight.w700,
-                      color: Colors.black87,
-                    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
+        children: [
+          Icon(warningIcon(warning.icon), size: 32, color: Colors.black87),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  warning.name,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: warning.details.isEmpty
+                        ? FontWeight.w500
+                        : FontWeight.w700,
+                    color: Colors.black87,
                   ),
-                  for (final detail in warning.details)
-                    Text(
-                      detail,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        color: Colors.black87,
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                for (final detail in warning.details)
+                  Text(
+                    detail,
+                    style: const TextStyle(fontSize: 20, color: Colors.black87),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

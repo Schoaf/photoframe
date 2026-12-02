@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/photo_item.dart';
-import '../../services/media_cache.dart';
 import '../../services/synology_photos_client.dart';
 import '../../state/display_state.dart';
 import '../../state/photos.dart';
@@ -77,6 +76,7 @@ class _PhotoFrameScreenState extends ConsumerState<PhotoFrameScreen> {
       _isSoundOn = false;
     });
     final item = items[page % items.length];
+    ref.read(currentPhotoProvider.notifier).show(item);
     // Videos schedule themselves once their length is known.
     if (!item.isVideo) _scheduleNext(_interval);
     _precache(items[(page + 1) % items.length]);
@@ -104,15 +104,7 @@ class _PhotoFrameScreenState extends ConsumerState<PhotoFrameScreen> {
   CachedNetworkImageProvider _imageProvider(
     PhotoItem item,
     ThumbnailSize size,
-  ) {
-    final client = ref.read(synologyClientProvider);
-    return CachedNetworkImageProvider(
-      client.thumbnailUrl(item, size: size),
-      cacheManager: mediaCache,
-      // The URL carries the session id, which changes on every login.
-      cacheKey: '${item.unitId}_${item.cacheKey}_${size.name}',
-    );
-  }
+  ) => photoImage(ref.read(synologyClientProvider), item, size);
 
   void _showOverlay() {
     setState(() => _isOverlayVisible = true);
@@ -138,11 +130,11 @@ class _PhotoFrameScreenState extends ConsumerState<PhotoFrameScreen> {
     if (page == _page) _next();
   }
 
-  void _openDashboard([String? view]) {
-    ref.read(displayProvider.notifier).openDashboard(view);
+  void _openBoard([InfoBoard board = InfoBoard.weather]) {
+    ref.read(displayProvider.notifier).openBoard(board);
   }
 
-  /// The dashboard covers the photos: no slideshow, no video meanwhile.
+  /// The boards cover the photos: no slideshow, no video meanwhile.
   void _onShownChanged(bool isShown) {
     if (!isShown) {
       _slideTimer?.cancel();
@@ -191,11 +183,11 @@ class _PhotoFrameScreenState extends ConsumerState<PhotoFrameScreen> {
       displayProvider.select((display) => display.mode == DisplayMode.photos),
       (_, isShown) => _onShownChanged(isShown),
     );
-    final hasDashboard = ref.watch(
-      settingsProvider.select((settings) => settings.hasDashboard),
+    final hasBoards = ref.watch(
+      settingsProvider.select((settings) => settings.hasHaInfo),
     );
     final haOverlay = HaOverlay(
-      onOpenDashboard: hasDashboard ? _openDashboard : null,
+      onOpenBoard: hasBoards ? _openBoard : null,
       isLifted: _isOverlayVisible,
     );
     final items = ref.watch(albumItemsProvider);
@@ -286,7 +278,7 @@ class _PhotoFrameScreenState extends ConsumerState<PhotoFrameScreen> {
                   _showOverlay();
                 },
                 onOpenGallery: () => _openGallery(list),
-                onOpenDashboard: hasDashboard ? _openDashboard : null,
+                onOpenBoards: hasBoards ? _openBoard : null,
               ),
             ),
           ),
@@ -321,14 +313,14 @@ class _Overlay extends StatelessWidget {
     required this.isSoundOn,
     required this.onToggleSound,
     required this.onOpenGallery,
-    required this.onOpenDashboard,
+    required this.onOpenBoards,
   });
 
   final PhotoItem item;
   final bool isSoundOn;
   final VoidCallback onToggleSound;
   final VoidCallback onOpenGallery;
-  final VoidCallback? onOpenDashboard;
+  final VoidCallback? onOpenBoards;
 
   @override
   Widget build(BuildContext context) {
@@ -382,12 +374,12 @@ class _Overlay extends StatelessWidget {
                 tooltip: l10n.gallery,
                 onPressed: onOpenGallery,
               ),
-              if (onOpenDashboard case final onOpenDashboard?) ...[
+              if (onOpenBoards case final onOpenBoards?) ...[
                 const SizedBox(width: 16),
                 _OverlayButton(
                   icon: Icons.dashboard,
-                  tooltip: l10n.showDashboard,
-                  onPressed: onOpenDashboard,
+                  tooltip: l10n.showBoards,
+                  onPressed: onOpenBoards,
                 ),
               ],
             ],

@@ -71,7 +71,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showPhotos => 'Fotos anzeigen';
 
   @override
-  String get showDashboard => 'Dashboard anzeigen';
+  String get showBoards => 'Wetter und Kalender';
 
   @override
   String get endKiosk => 'Kiosk beenden';
@@ -119,7 +119,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get modePhotos => 'Fotos';
 
   @override
-  String get modeDashboard => 'Dashboard';
+  String get modeBoards => 'Wetter und Kalender';
 
   @override
   String get pin => 'PIN für das Menü (4–8 Ziffern)';
@@ -164,14 +164,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shuffle => 'Zufällige Reihenfolge';
 
   @override
-  String get sectionDashboard => 'Home Assistant Dashboard';
-
-  @override
-  String get dashboardUrl => 'Dashboard-Adresse';
-
-  @override
-  String get dashboardHint =>
-      'Kopf- und Seitenleiste blendet das HACS-Plugin „kiosk-mode“ aus. Beim ersten Öffnen im Dashboard anmelden und „Angemeldet bleiben“ wählen.';
+  String get haUrl => 'Home-Assistant-Adresse';
 
   @override
   String get sectionMqtt => 'Home Assistant Steuerung (MQTT)';
@@ -201,7 +194,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sectionHaInfo => 'Wetter und Hinweise aus Home Assistant';
+  String get sectionHaInfo => 'Home Assistant';
 
   @override
   String get haToken => 'Langlebiger Home-Assistant-Token des Tablet-Benutzers';
@@ -211,7 +204,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get haInfoHint =>
-      'Einen eigenen HA-Benutzer „Tablet“ ohne Administrator-Rechte anlegen, dort unter Profil → Sicherheit ein langlebiges Token erstellen und mit diesem Benutzer auch im Dashboard anmelden. Hinweise kommen aus dem Sensor sensor.tablet_warnungen (siehe README).';
+      'Einen eigenen HA-Benutzer „Tablet“ ohne Administrator-Rechte anlegen und dort unter Profil → Sicherheit ein langlebiges Token erstellen. Hinweise kommen aus dem Sensor sensor.tablet_warnungen (siehe README).';
 
   @override
   String get synologyWrongPassword => 'Benutzer oder Passwort falsch.';
@@ -352,22 +345,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nextTrack => 'Nächstes Lied';
 
   @override
-  String get weatherView => 'Ansicht Wetter';
-
-  @override
-  String get calendarView => 'Ansicht Kalender';
-
-  @override
-  String get warningsView => 'Ansicht Warnungen';
-
-  @override
-  String get devicesView => 'Ansicht Geräte';
-
-  @override
-  String get dashboardViewsHint =>
-      'Diese Dashboard-Ansicht (URL-Pfad der Ansicht in HA) öffnet sich beim Antippen von Wetter, Kalender, Warnung bzw. laufendem Gerät. Leer = Hauptansicht. Ein Gerät kann im Template mit „ansicht“ eine eigene Ansicht haben.';
-
-  @override
   String motionScreenOff(int minutes) {
     return 'Bildschirm aus ohne Bewegung nach: $minutes min';
   }
@@ -478,5 +455,70 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String musicPlayerName(String name) {
     return 'Erscheint in Music Assistant als: $name';
+  }
+
+  @override
+  String get boardWeather => 'Wetter';
+
+  @override
+  String get boardCalendar => 'Kalender';
+
+  @override
+  String get hourlyForecast => 'Tagesverlauf';
+
+  @override
+  String get dailyForecast => 'Nächste Tage';
+
+  @override
+  String get now => 'Jetzt';
+
+  @override
+  String highLow(String high, String low) {
+    return 'H: $high  T: $low';
+  }
+
+  @override
+  String uvIndex(String value) {
+    return 'UV-Index $value';
+  }
+
+  @override
+  String get weatherUnavailable => 'Kein Wetter aus Home Assistant';
+
+  @override
+  String calendarWeek(int week) {
+    return 'KW $week';
+  }
+
+  @override
+  String get previousWeek => 'Vorige Woche';
+
+  @override
+  String get nextWeek => 'Nächste Woche';
+
+  @override
+  String get calendarPrivate => 'Privatmodus – Termine ausgeblendet';
+
+  @override
+  String weatherCondition(String condition) {
+    String _temp0 = intl.Intl.selectLogic(condition, {
+      'clear_night': 'Klar',
+      'cloudy': 'Bewölkt',
+      'exceptional': 'Unwetter',
+      'fog': 'Nebel',
+      'hail': 'Hagel',
+      'lightning': 'Gewitter',
+      'lightning_rainy': 'Gewitter und Regen',
+      'partlycloudy': 'Teils bewölkt',
+      'pouring': 'Starkregen',
+      'rainy': 'Regen',
+      'snowy': 'Schnee',
+      'snowy_rainy': 'Schneeregen',
+      'sunny': 'Sonnig',
+      'windy': 'Windig',
+      'windy_variant': 'Windig und bewölkt',
+      'other': '–',
+    });
+    return '$_temp0';
   }
 }

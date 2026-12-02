@@ -12,7 +12,8 @@ const warningsEntityId = 'sensor.tablet_warnungen';
 const _reconnectDelay = Duration(seconds: 30);
 const _entitiesRequestId = 1;
 const _forecastRequestId = 2;
-const _firstCommandId = 3;
+const _hourlyForecastRequestId = 3;
+const _firstCommandId = 4;
 
 class HaEntity {
   const HaEntity(this.state, this.attributes);
@@ -60,20 +61,53 @@ class EntityStore {
 }
 
 class WeatherNow {
-  const WeatherNow({required this.condition, this.temperature, this.unit});
+  const WeatherNow({
+    required this.condition,
+    this.temperature,
+    this.unit,
+    this.uvIndex,
+  });
 
   /// HA condition, e.g. `sunny`, `partlycloudy`, `rainy`.
   final String condition;
   final num? temperature;
   final String? unit;
+  final num? uvIndex;
 }
 
 class WeatherDay {
-  const WeatherDay({required this.condition, this.high, this.low});
+  const WeatherDay({
+    required this.date,
+    required this.condition,
+    this.high,
+    this.low,
+    this.precipitation,
+  });
 
+  /// Local midnight of the day.
+  final DateTime date;
   final String condition;
   final num? high;
   final num? low;
+
+  /// In mm.
+  final num? precipitation;
+}
+
+class WeatherHour {
+  const WeatherHour({
+    required this.time,
+    required this.condition,
+    this.temperature,
+    this.precipitation,
+  });
+
+  final DateTime time;
+  final String condition;
+  final num? temperature;
+
+  /// In mm.
+  final num? precipitation;
 }
 
 class HaWarning {
@@ -103,7 +137,6 @@ class RunningDevice {
     this.end,
     this.start,
     this.progress,
-    this.view,
     this.properties = const [],
   });
 
@@ -114,9 +147,6 @@ class RunningDevice {
 
   /// 0..100 as the device reports it.
   final double? progress;
-
-  /// Dashboard view for this appliance, if the template names one.
-  final String? view;
 
   /// What the device reports (program, temperature, ...), for its card.
   final List<DeviceProperty> properties;
@@ -189,7 +219,8 @@ class ChargingDevice {
 class HaSnapshot {
   const HaSnapshot({
     this.weather,
-    this.tomorrow,
+    this.days = const [],
+    this.hours = const [],
     this.warnings = const [],
     this.running = const [],
     this.charging = const [],
@@ -198,12 +229,29 @@ class HaSnapshot {
   });
 
   final WeatherNow? weather;
-  final WeatherDay? tomorrow;
+
+  /// The daily forecast from today on.
+  final List<WeatherDay> days;
+
+  /// The hourly forecast from the current hour on.
+  final List<WeatherHour> hours;
   final List<HaWarning> warnings;
   final List<RunningDevice> running;
   final List<ChargingDevice> charging;
   final NowPlaying? nowPlaying;
   final bool isTokenInvalid;
+
+  /// The forecast for [date]'s day, if there is one.
+  WeatherDay? dayOf(DateTime date) {
+    for (final day in days) {
+      if (day.date.year == date.year &&
+          day.date.month == date.month &&
+          day.date.day == date.day) {
+        return day;
+      }
+    }
+    return null;
+  }
 }
 
 double? _number(Object? value) => switch (value) {
@@ -245,7 +293,6 @@ List<RunningDevice> parseRunning(HaEntity? entity) {
           end: time(entry['ende']),
           start: time(entry['start']),
           progress: _number(entry['fortschritt']),
-          view: entry['ansicht'] as String?,
           properties: [
             if (entry['eigenschaften'] case final List<dynamic> properties)
               for (final property
@@ -267,28 +314,45 @@ WeatherNow? parseWeather(HaEntity? entity) {
     condition: entity.state,
     temperature: entity.attributes['temperature'] as num?,
     unit: entity.attributes['temperature_unit'] as String?,
+    uvIndex: entity.attributes['uv_index'] as num?,
   );
 }
 
-/// The daily forecast entry for the day after [now].
-WeatherDay? parseTomorrow(List<dynamic>? forecast, DateTime now) {
-  if (forecast == null) return null;
-  final tomorrow = DateTime(now.year, now.month, now.day + 1);
-  for (final entry in forecast.cast<Map<String, dynamic>>()) {
-    final date = DateTime.tryParse('${entry['datetime']}')?.toLocal();
-    if (date == null ||
-        date.year != tomorrow.year ||
-        date.month != tomorrow.month ||
-        date.day != tomorrow.day) {
-      continue;
-    }
-    return WeatherDay(
-      condition: '${entry['condition']}',
-      high: entry['temperature'] as num?,
-      low: entry['templow'] as num?,
-    );
-  }
-  return null;
+/// The daily forecast's entries from [now]'s day on.
+List<WeatherDay> parseDays(List<dynamic>? forecast, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  return [
+    for (final entry
+        in forecast?.whereType<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[])
+      if (DateTime.tryParse('${entry['datetime']}')?.toLocal() case final time?
+          when !time.isBefore(today))
+        WeatherDay(
+          date: DateTime(time.year, time.month, time.day),
+          condition: '${entry['condition']}',
+          high: entry['temperature'] as num?,
+          low: entry['templow'] as num?,
+          precipitation: entry['precipitation'] as num?,
+        ),
+  ];
+}
+
+/// The hourly forecast's entries from [now]'s hour on.
+List<WeatherHour> parseHours(List<dynamic>? forecast, DateTime now) {
+  final hour = DateTime(now.year, now.month, now.day, now.hour);
+  return [
+    for (final entry
+        in forecast?.whereType<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[])
+      if (DateTime.tryParse('${entry['datetime']}')?.toLocal() case final time?
+          when !time.isBefore(hour))
+        WeatherHour(
+          time: time,
+          condition: '${entry['condition']}',
+          temperature: entry['temperature'] as num?,
+          precipitation: entry['precipitation'] as num?,
+        ),
+  ];
 }
 
 /// Reads the `warnungen` attribute of [warningsEntityId].
@@ -312,7 +376,7 @@ List<HaWarning> parseWarnings(HaEntity? entity) {
 }
 
 /// Websocket connection to Home Assistant (token of a non-admin user):
-/// follows the weather entity, its daily forecast, the warnings sensor and
+/// follows the weather entity, its daily and hourly forecast, the warnings sensor and
 /// the chosen media players, and sends player commands. Reconnects on its own, e.g. while HA restarts.
 class HaClient {
   HaClient({
@@ -332,6 +396,7 @@ class HaClient {
   bool _isRunning = false;
   final _store = EntityStore();
   List<dynamic>? _forecast;
+  List<dynamic>? _hourlyForecast;
   var _nextId = _firstCommandId;
 
   /// `http://ha:8123/lovelace/0` → `ws://ha:8123/api/websocket`.
@@ -401,12 +466,20 @@ class HaClient {
           'entity_id': weatherEntityId,
           'forecast_type': 'daily',
         });
+        _send({
+          'id': _hourlyForecastRequestId,
+          'type': 'weather/subscribe_forecast',
+          'entity_id': weatherEntityId,
+          'forecast_type': 'hourly',
+        });
       case 'event':
         final event = message['event'] as Map<String, dynamic>;
         if (message['id'] == _entitiesRequestId) {
           _store.apply(event);
         } else if (message['id'] == _forecastRequestId) {
           _forecast = event['forecast'] as List<dynamic>?;
+        } else if (message['id'] == _hourlyForecastRequestId) {
+          _hourlyForecast = event['forecast'] as List<dynamic>?;
         }
         onUpdate(_snapshot());
     }
@@ -415,7 +488,8 @@ class HaClient {
 
   HaSnapshot _snapshot() => HaSnapshot(
     weather: parseWeather(_store.entities[weatherEntityId]),
-    tomorrow: parseTomorrow(_forecast, DateTime.now()),
+    days: parseDays(_forecast, DateTime.now()),
+    hours: parseHours(_hourlyForecast, DateTime.now()),
     warnings: parseWarnings(_store.entities[warningsEntityId]),
     running: parseRunning(_store.entities[warningsEntityId]),
     charging: parseCharging(_store.entities[warningsEntityId]),
